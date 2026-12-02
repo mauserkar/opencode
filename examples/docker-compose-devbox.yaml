@@ -1,6 +1,6 @@
 # Usage:
 #   Copy this file to your target repository as `docker-compose-devbox.yaml`
-#   Run PROJECT_NAME=$(basename "$PWD") docker compose -f docker-compose-devbox.yaml up -d
+#   Run PROJECT_NAME=$(basename "$PWD") docker compose -f docker-compose.yaml -f docker-compose-devbox.yaml up -d
 
 include:
   - path: ${HOME}/.config/opencode/docker-compose.yaml
