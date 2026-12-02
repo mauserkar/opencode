@@ -3,7 +3,7 @@ name: jira-issue-management
 description: Create, look up, update, search, list, or comment on Jira issues. Use whenever the user mentions a Jira issue, ticket, epic, or issue key (e.g. PROJ-123), or asks to create, update, find, list, check the status of, or comment on an issue, even if they don't say "Jira".
 compatibility: Requires the `jira` MCP server (`mcps/jira/`) connected in this session, with `JIRA_TOKEN` and `JIRA_BASE_URL` configured on the server side. The `jira` command (`commands/jira.md`) documents the exact tool arguments.
 metadata:
-  version: "2.0"
+  version: "2.0.0"
 ---
 
 # Skill: jira-issue-management
@@ -50,7 +50,9 @@ this project's environment, and never printed or echoed.
 | `JIRA_TIMEOUT`        | No                                         | `10`     | HTTP timeout in seconds                                     |
 | `JIRA_MAX_RESULTS`    | No                                         | `50`     | Page size for search/list (override with `max_results`)     |
 
-## Actions
+## Procedure
+
+### Supported Actions
 
 | Action                                                               | Tool                                                                                      | Purpose                         | Required input                                                                                                       |
 | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -65,7 +67,7 @@ this project's environment, and never printed or echoed.
 `project` is also required for `create`, `search`, and `list` when the
 server doesn't already have `JIRA_PROJECT_ID` configured.
 
-## Procedure
+### Steps
 
 1. Confirm the `jira` MCP tools are available (see Prerequisites).
 2. Identify the action from the request. If it is genuinely ambiguous
@@ -73,7 +75,7 @@ server doesn't already have `JIRA_PROJECT_ID` configured.
 3. If a required input is missing, ask for it. Never guess a `summary`,
    `description`, `issue_key`, `project`, comment `body`, or `comment_id`.
    A missing `status` on `list` means "unfiltered", not "ask".
-4. Call the matching MCP tool (see Actions / `commands/jira.md`), passing
+4. Call the matching MCP tool (see Supported Actions / `commands/jira.md`), passing
    only the arguments the user provided or that were clearly extracted.
    Never invent values for fields the user did not mention; on `update`,
    touch only the fields explicitly mentioned.

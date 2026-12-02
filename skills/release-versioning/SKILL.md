@@ -3,7 +3,7 @@ name: release-versioning
 description: Manage project versioning and changelogs. Use whenever the user asks to update or create CHANGELOG.md, bump a SemVer version, prepare or commit a release, audit or add version reporting (--version flag, /version endpoint, __version__), or create/update the root VERSION file.
 compatibility: Coordinates with `commands/changelog.md` (/changelog) and `commands/versioning.md` (/versioning), and integrates with OpenSpec when present.
 metadata:
-  version: "1.0"
+  version: "1.0.0"
 ---
 
 # Skill: release-versioning

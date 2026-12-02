@@ -12,7 +12,7 @@ args:
   configDir:
     required: true
   devboxVersion:
-    default: "3.3.1"
+    default: "3.4.0"
 
 kits:
   - source: ${{ env.args.configDir }}/sbx/opencode-devbox

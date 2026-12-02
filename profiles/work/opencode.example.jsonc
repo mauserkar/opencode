@@ -1,56 +1,42 @@
 {
+  // Work profile — activate with:
+  //   export OPENCODE_CONFIG=~/.config/opencode/profiles/work/opencode.jsonc
+  // Merged on top of the global config (~/.config/opencode/opencode.jsonc),
+  // so only include the settings that differ for work use.
   "$schema": "https://opencode.ai/config.json",
-  "model": "google-vertex/claude-sonnet-5",
-  "small_model": "google-vertex/gemini-3.8-flash",
-  "share": "disabled",
+  "model": "google-vertex/gemini-4-neon",
   "default_agent": "resolver",
-  "disabled_providers": [
-    "opencode"
-  ],
+  "websearch": false,
   "permissions": [
-    { "action": "websearch", "resource": "*", "effect": "deny" }
-  ],
-  "agents": {
-    "build": {
-      "disabled": true
+    {
+      "action": "skill",
+      "resource": "*",
+      "effect": "allow"
     },
-    "plan": {
-      "disabled": true
-    },
-    "developer": {
-      "model": "google-vertex/claude-sonnet-5"
-    },
-    "researcher": {
-      "model": "google-vertex/gemini-3.8-flash"
-    },
-    "resolver": {
-      "model": "google-vertex/claude-sonnet-5"
-    },
-    "reviewer": {
-      "model": "google-vertex/gemini-3.8-flash"
-    },
-    "security_reviewer": {
-      "model": "google-vertex/gemini-3.8-flash"
-    },
-    "spec_author": {
-      "model": "google-vertex/gemini-3.8-flash"
-    },
-    "spec_driven": {
-      "model": "google-vertex/claude-sonnet-5"
-    },
-    "tester": {
-      "model": "google-vertex/gemini-3.8-flash"
-    },
-    "unattended": {
-      "model": "google-vertex/claude-sonnet-5"
+    {
+      "action": "skill",
+      "resource": "experimental-*",
+      "effect": "deny"
     }
-  },
+  ],
+  "policies": [
+    {
+      "action": "provider.use",
+      "resource": "opencode",
+      "effect": "deny"
+    }
+  ],
   "mcp": {
     "servers": {
       "jira": {
         "type": "remote",
         "url": "http://opencode-mcp-jira:8000/mcp"
       }
+    }
+  },
+  "agents": {
+    "title": {
+      "model": "google-vertex/gemini-4-neon"
     }
   }
 }

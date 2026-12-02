@@ -87,12 +87,31 @@ merge ──▶ archive                            (integration)
 
 ## Skills (`skills/`)
 
-| Skill                   | Description                                                                                                                                                          |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `conventional-commits`  | Analyzes the `git diff` and generates commit messages following Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `perf`, `chore`, `!` for breaking changes). |
-| `jira-issue-management` | Creates, updates, searches, lists, or comments on Jira issues during a session (requires the `jira` MCP server running, `JIRA_TOKEN` and `JIRA_BASE_URL`).           |
-| `network-proxy`         | Rules for running `curl`/`wget` behind a proxy; reads the proxy only from `HTTP_PROXY` and forbids proxy use if it isn't defined.                                    |
-| `release-versioning`    | Updates `CHANGELOG.md` and SemVer bumps, audits/implements version reporting (`--version`, `/version`, `__version__`), and maintains the root `VERSION` file.        |
+### Active
+
+| Skill                     | Description                                                                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cli-developer`           | Designs and builds cross-platform CLI tools (`commander`, `click`/`typer`, `cobra`) with shell completions, TTY detection, and UX patterns.                          |
+| `conventional-commits`    | Analyzes the `git diff` and generates commit messages following Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `perf`, `chore`, `!` for breaking changes). |
+| `devops-engineer`         | Builds CI/CD pipelines (GitHub Actions, GitLab CI), Dockerfiles, Kubernetes/Terraform delivery, deployment strategies, and incident runbooks.                        |
+| `fastapi-expert`          | Builds async Python APIs with FastAPI, Pydantic V2, async SQLAlchemy, PyJWT authentication, and `pytest`/`httpx` async tests.                                        |
+| `golang-developer`        | Implements idiomatic concurrent Go services (goroutines, channels, generics, gRPC/REST, `pprof`, table-driven `-race` tests).                                        |
+| `jira-issue-management`   | Creates, updates, searches, lists, or comments on Jira issues during a session (requires the `jira` MCP server running, `JIRA_TOKEN` and `JIRA_BASE_URL`).           |
+| `kubernetes-specialist`   | Authors and troubleshoots Kubernetes workloads, Helm charts, RBAC, NetworkPolicies, storage, service meshes, and GitOps pipelines.                                   |
+| `mcp-developer`           | Builds, validates, and hardens Model Context Protocol (MCP) servers and clients in TypeScript (`zod`) or Python (`FastMCP`/`pydantic`).                              |
+| `microservices-architect` | Designs bounded-context microservices, sync/async communication, saga/circuit-breaker resilience, and distributed observability.                                     |
+| `network-proxy`           | Rules for running `curl`/`wget` behind a proxy; reads the proxy only from `HTTP_PROXY` and forbids proxy use if it isn't defined.                                    |
+| `postgres-engineer`       | Optimizes PostgreSQL queries, indexes (B-tree/GIN/GiST/BRIN), JSONB, extensions, replication, and `VACUUM` maintenance.                                              |
+| `python-developer`        | Builds modern Python 3.11+ applications with strict `mypy` typing, `asyncio`, `dataclasses`/`Protocol`, `pytest`, and `ruff`.                                        |
+| `release-versioning`      | Updates `CHANGELOG.md` and SemVer bumps, audits/implements version reporting (`--version`, `/version`, `__version__`), and maintains the root `VERSION` file.        |
+| `sql-architect`           | Writes and optimizes set-based SQL, CTEs, window functions, normalized schemas, and cross-dialect queries (PostgreSQL, MySQL, SQL Server, Oracle).                   |
+| `terraform-engineer`      | Implements modular Terraform/OpenTofu IaC across AWS, Azure, GCP, and STACKIT with remote state, provider pinning, and `terraform test`.                             |
+
+### Experimental (`skills/_experimental/`)
+
+Nested under `skills/_experimental/` with IDs prefixed `experimental-*` (profiles control access via `skill` permission rules on `experimental-*` — `ask` in `personal`, `deny` in `work`):
+
+`experimental-cloud-architect`, `experimental-code-reviewer`, `experimental-database-optimizer`, `experimental-monitoring-expert`, `experimental-secure-code-guardian`, `experimental-security-reviewer`, `experimental-sre-engineer`.
 
 ## MCP Servers (`mcps/`)
 
@@ -162,7 +181,7 @@ Image based on `ubuntu:26.04` with the tooling required for the workflow:
 - **Node.js** 20
 - **Python** 3.15 (standalone, installed via `uv` 0.13.10)
 - **OpenTofu** 1.13.0
-- **OpenCode** 2.4.1
+- **OpenCode** 2.4.3
 - **OpenSpec** 2.2.0
 - CLI utilities: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.54.3), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.37.2), `helm` (4.3.1), `make`, `glab` (GitLab CLI).
 

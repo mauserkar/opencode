@@ -6,39 +6,38 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "deepseek/deepseek-flash",
   "default_agent": "resolver",
-  "small_model": "deepseek/deepseek-flash",
+  "permissions": [
+    {
+      "action": "skill",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "skill",
+      "resource": "experimental-*",
+      "effect": "ask"
+    }
+  ],
   "agents": {
+    "title": {
+      "model": "deepseek/deepseek-flash"
+    },
     "spec_driven": {
-      "mode": "primary",
       "disabled": true
     },
-    "unattended": {
-      "mode": "primary"
-    },
-    "developer": {
-      "mode": "all"
-    },
-    "resolver": {
-      "mode": "primary"
-    },
     "researcher": {
-      "mode": "subagent",
       "disabled": true
     },
     "spec_author": {
-      "mode": "subagent",
       "disabled": true
     },
     "tester": {
-      "mode": "subagent",
       "disabled": true
     },
     "reviewer": {
-      "mode": "subagent",
       "disabled": true
     },
     "security_reviewer": {
-      "mode": "subagent",
       "disabled": true
     }
   }

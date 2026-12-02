@@ -2,7 +2,7 @@
 name: network-proxy
 description: Rules for running network commands (curl, wget) from the terminal behind a proxy. Use whenever you are about to run curl, wget, or any command that downloads or calls a remote URL, or when such a command fails with a connection, name resolution, or SSL certificate error. Reads the proxy only from HTTP_PROXY and forbids any proxy use if it is not defined.
 metadata:
-  version: "1.1"
+  version: "1.1.0"
 ---
 
 # Skill: network-proxy
