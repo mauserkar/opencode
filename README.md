@@ -9,6 +9,7 @@ Personal [OpenCode](https://opencode.ai) configuration plus a reproducible Docke
 ├── agents/                      # Agent definitions (primary and subagents)
 ├── commands/                    # Custom slash commands
 ├── skills/                      # Reusable skills
+├── scripts/                     # Optional helper scripts (mounted read-only, empty by default)
 ├── mcps/                        # MCP servers (e.g. mcps/jira, dockerized)
 ├── examples/                    # Starter configs to copy into target repos (Compose and sbx)
 ├── opencode.jsonc               # OpenCode configuration (base)
@@ -109,7 +110,7 @@ merge ──▶ archive                            (integration)
 
 ### Experimental (`skills/_experimental/`)
 
-Nested under `skills/_experimental/` with IDs prefixed `experimental-*` (profiles control access via `skill` permission rules on `experimental-*` — `ask` in `personal`, `deny` in `work`):
+Nested under `skills/_experimental/` with IDs prefixed `experimental-*` (V2 discovers `SKILL.md` in grouping directories). The base config leaves `skill` at the default `allow`; each profile narrows it with explicit rules (`experimental-*` — `ask` in `personal`, `deny` in `work`):
 
 `experimental-cloud-architect`, `experimental-code-reviewer`, `experimental-database-optimizer`, `experimental-monitoring-expert`, `experimental-secure-code-guardian`, `experimental-security-reviewer`, `experimental-sre-engineer`.
 
@@ -156,7 +157,7 @@ Re-running `openspec init` (or `openspec update`) refreshes the generated files 
 
 Separate **work** and **personal** configurations, each an `opencode.jsonc` that is **merged on top of** the base config (so it only needs the overrides, e.g. `model`/`small_model`, enabled subagents, and MCP servers):
 
-- **`work`** (`profiles/work/opencode.example.jsonc`): assigns models per agent (stronger model for `spec_driven`/`developer`/`resolver`/`unattended`, fast model for `researcher`/`spec_author`/`tester`/`reviewer`/`security_reviewer`), disables `websearch` and the `opencode` provider, and wires the remote `jira` MCP server (`http://opencode-mcp-jira:8000/mcp`).
+- **`work`** (`profiles/work/opencode.example.jsonc`): sets a single default model (`google-vertex/gemini-4-neon`) for every agent (including `title`), allows all skills except `experimental-*`, denies the `opencode` provider, and wires the remote `jira` MCP server (`http://opencode-mcp-jira:8000/mcp`).
 - **`personal`** (`profiles/personal/opencode.example.jsonc`): lightweight setup that keeps `resolver`, `developer`, and `unattended` enabled while disabling the multi-agent `spec_driven` pipeline and its subagents.
 
 ```
@@ -183,13 +184,13 @@ Image based on `ubuntu:26.04` with the tooling required for the workflow:
 - **OpenTofu** 1.13.0
 - **OpenCode** 2.4.3
 - **OpenSpec** 2.2.0
-- CLI utilities: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.54.3), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.37.2), `helm` (4.3.1), `make`, `glab` (GitLab CLI).
+- **CLI utilities**: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.54.3), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.37.2), `helm` (4.3.1), `make`, `glab` (GitLab CLI).
 
-Tool and runtime versions (along with `DEVBOX_VERSION` for the image tag `opencode-devbox:${DEVBOX_VERSION}`) are defined in `VERSION` and exported by the `Makefile` into `docker-compose.yaml` (`build.args`). The `Dockerfile` ARGs intentionally have no defaults, so every build must go through Compose / `make` (or pass the args explicitly).
+Tool and runtime versions (along with `DEVBOX_VERSION` for the image tag `opencode-devbox:${DEVBOX_VERSION}`) are defined in `VERSION` and exported by the `Makefile` into `docker-compose.yaml` (`build.args`). After bumping `VERSION`, run `make sync-examples` to update the pinned image tags in `examples/`. The `Dockerfile` ARGs intentionally have no defaults, so every build must go through Compose / `make` (or pass the args explicitly).
 
 `docker-compose.yaml` mounts:
 
-- the working repo at `/workspace/${PROJECT_NAME}` (`PROJECT_NAME` is required; the stack fails fast if unset),
+- the working repo, mounted from `${PWD}` at `/workspace/${PROJECT_NAME}` (`PROJECT_NAME` is required — it names both the Compose project `opencode-devbox-${PROJECT_NAME}` and the container, and the stack fails fast if unset),
 - `agents/`, `commands/`, `skills/`, `scripts/`, `opencode.jsonc`, `AGENTS.md`, and `profiles/` read-only into `/home/agent/.config/opencode/`,
 - persistent volumes for `/home/agent` (tooling, OpenCode data/state) and `/workspace` (so git worktrees can be created as siblings of the repo).
 
@@ -197,7 +198,7 @@ The container runs `opencode serve` on port `4096`, reachable through the Traefi
 
 > **Security note:** `OPENCODE_SERVER_PASSWORD` is passed as a container environment variable and is therefore visible via `docker inspect`. OpenCode V2 uses the fixed username `opencode`; `OPENCODE_SERVER_USERNAME` is not read. Keep `.env` out of version control.
 
-> **Using in a target repository:** copy `examples/docker-compose-devbox.yaml` into the target repository as `docker-compose-devbox.yaml`. It uses Compose `include:` to inherit `${HOME}/.config/opencode/docker-compose.yaml` (with `project_directory: .`) and overrides only project-specific settings (`working_dir`, `image`, `OPENCODE_PROFILE`, extra volumes/ports/env). When using `make` with a renamed file, pass `COMPOSE_FILE=docker-compose-devbox.yaml`.
+> **Using in a target repository:** copy `examples/docker-compose-devbox.yaml` into the target repository as `docker-compose-devbox.yaml`. It uses Compose `include:` to inherit `${HOME}/.config/opencode/docker-compose.yaml` (with `project_directory: .`) and overrides only project-specific settings (`working_dir`, `image`, `OPENCODE_PROFILE`, extra volumes/ports/env). Run it with `PROJECT_NAME=$(basename "$PWD") docker compose -f docker-compose-devbox.yaml up -d` (do not also pass `docker-compose.yaml`: `include:` already pulls in `${HOME}/.config/opencode/docker-compose.yaml`), or `make run-dev` (pass `COMPOSE_FILE=docker-compose-devbox.yaml` when the file is renamed). The pinned `image:` tag is synced with `VERSION` by `make sync-examples`.
 
 > **Build context:** `docker-compose.yaml` builds from `.` (this repository), so build the image here with `make build` (or `make build-multiarch`) before starting a target repository's `docker-compose-devbox.yaml`.
 
@@ -238,6 +239,8 @@ Shortcuts for the commands above (defaults `PROJECT_NAME` to the current directo
 | `make gateway-down`    | Stops the Traefik gateway.                                                                                                                  |
 | `make build`           | Rebuilds the devbox image for the host's native architecture (amd64/arm64), tagged with `VERSION`.                                          |
 | `make build-multiarch` | Builds `amd64`+`arm64` from the Compose config with `buildx`; requires the Docker buildx plugin and `PUSH=1` to push a multi-arch manifest. |
+| `make run-dev`         | Runs the devbox in the foreground (`docker compose up`, attached logs); use `docker compose up -d` for detached mode.                       |
+| `make sync-examples`   | Rewrites the pinned devbox image version in `examples/*.yaml` from `VERSION` (run after bumping it).                                        |
 | `make sbx-build`       | Builds the devbox image (`make build`) and loads it into Docker Sandboxes via `sbx template load`.                                          |
 | `make sbx-plan`        | Shows the Docker Sandboxes environment plan.                                                                                                |
 | `make sbx-run`         | Creates or attaches the Docker Sandboxes devbox (uses the current directory as workspace).                                                  |

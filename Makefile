@@ -26,7 +26,7 @@ export DEVBOX_VERSION GO_VERSION HELM_VERSION KUBECTL_VERSION NODE_MAJOR \
        OPENCODE_VERSION OPENSPEC_VERSION OPENTOFU_VERSION PYTHON_VERSION \
        UV_VERSION YQ_VERSION PROJECT_NAME
 
-.PHONY: help gateway-up gateway-down build build-multiarch \
+.PHONY: help gateway-up gateway-down build build-multiarch run-dev sync-examples \
         sbx-build sbx-plan sbx-run sbx-stop sbx-rm sbx-ports sbx-shell
 
 help: ## Show this help
@@ -50,6 +50,13 @@ build-multiarch: ## Build amd64+arm64 from compose config with buildx (PUSH=1 to
 	docker buildx bake -f $(COMPOSE_FILE) \
 		--set "opencode.platform=$(PLATFORMS)" \
 		$(if $(filter 1,$(PUSH)),--push,--set "opencode.output=type=cacheonly")
+
+run-dev: ## Run opencode devbox
+	$(COMPOSE) -f $(COMPOSE_FILE) up
+
+sync-examples: ## Sync the pinned devbox image version in examples/ with VERSION
+	perl -pi -e 's{(image: opencode-devbox:)\S+}{$${1}$(DEVBOX_VERSION)}' examples/docker-compose-devbox.yaml
+	perl -0pi -e 's{(devboxVersion:\n\s+default: ")[^"]*"}{$${1}$(DEVBOX_VERSION)"}' examples/sbxenv-devbox.yaml
 
 sbx-build: build ## Build the devbox image and load it into Docker Sandboxes
 	docker image save opencode-devbox:$(DEVBOX_VERSION) -o opencode-devbox-$(DEVBOX_VERSION).tar

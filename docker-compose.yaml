@@ -1,4 +1,5 @@
-# PROJECT_NAME=$(basename $PWD) docker-compose -f docker-compose.yaml up -d 
+# PROJECT_NAME=$(basename $PWD) docker compose -f docker-compose.yaml up -d
+
 name: opencode-devbox-${PROJECT_NAME:?PROJECT_NAME is required}
 
 services:
@@ -96,9 +97,9 @@ services:
 
 volumes:
   opencode-home:
-    name: opencode-devbox-home-${PROJECT_NAME}
+    name: opencode-devbox-${PROJECT_NAME}-home
   opencode-workspace:
-    name: opencode-devbox-workspace-${PROJECT_NAME}
+    name: opencode-devbox-${PROJECT_NAME}-workspace
 
 networks:
   traefik-net:

@@ -11,6 +11,8 @@ args:
     required: true
   configDir:
     required: true
+  # Kept in sync with VERSION by `make sync-examples` (the Makefile passes
+  # --env-arg devboxVersion=$(DEVBOX_VERSION), overriding this default).
   devboxVersion:
     default: "3.4.0"
 
