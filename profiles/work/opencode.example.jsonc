@@ -6,7 +6,6 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "google-vertex/gemini-4-neon",
   "default_agent": "resolver",
-  "websearch": false,
   "permissions": [
     {
       "action": "skill",

@@ -24,7 +24,7 @@ services:
     working_dir: /workspace
     volumes:
       # Repository Configuration (read-write: the agent works here)
-      - .:/workspace/${PROJECT_NAME}
+      - ${PWD}:/workspace/${PROJECT_NAME}
       # OpenCode Configuration (read-only; each source must already exist on the host)
       - type: bind
         source: ${HOME}/.config/opencode/agents
