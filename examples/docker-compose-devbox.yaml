@@ -10,7 +10,7 @@ services:
   opencode:
     working_dir: /workspace/${PROJECT_NAME}
     #   The image tag is kept in sync with VERSION by `make sync-examples`.
-    image: opencode-devbox:3.4.0
+    image: opencode-devbox:3.5.0
     environment:
       - OPENCODE_PROFILE=work
       # Add project-specific environment variables here:
