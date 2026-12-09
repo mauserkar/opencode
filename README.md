@@ -182,7 +182,7 @@ Image based on `ubuntu:26.04` with the tooling required for the workflow:
 - **Node.js** 20
 - **Python** 3.15 (standalone, installed via `uv` 0.13.10)
 - **OpenTofu** 1.13.0
-- **OpenCode** 2.4.3
+- **OpenCode** 2.5.0
 - **OpenSpec** 2.2.0
 - **CLI utilities**: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.54.3), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.37.2), `helm` (4.3.1), `make`, `glab` (GitLab CLI).
 
