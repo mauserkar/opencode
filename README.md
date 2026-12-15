@@ -27,6 +27,69 @@ Personal [OpenCode](https://opencode.ai) configuration plus a reproducible Docke
 └── package.json                 # (gitignored) local Node dependencies
 ```
 
+### Quick Start
+
+```bash
+
+mkdir -p ~/.config && cd ~/.config
+
+[ -d opencode ] && mv opencode opencode-backup
+
+git clone [https://github.com/mauserkar/opencode.git](https://github.com/mauserkar/opencode.git)
+
+cd opencode
+
+cp profiles/work/opencode.example.jsonc profiles/work/opencode.jsonc
+
+make gateway-up
+
+make build
+
+cp ~/.config/opencode/examples/docker-compose-devbox.yaml /path/to/your/project/
+
+cd /path/to/your/project
+
+PROJECT_NAME=$(basename "$PWD") docker compose -f docker-compose-devbox.yaml up -d --force-recreate
+
+# Once running, the server is available at http://<PROJECT_NAME>.docker.localhost (use password: opencode).
+```
+
+### Makefile
+
+Shortcuts for the commands above (defaults `PROJECT_NAME` to the current directory name and reads package versions and `DEVBOX_VERSION` from `VERSION`; override with `make <target> PROJECT_NAME=foo`):
+
+| Target                 | Description                                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `make help`            | Lists all available targets.                                                                                                                |
+| `make gateway-up`      | Starts the Traefik gateway (creates the external `traefik-net` network).                                                                    |
+| `make gateway-down`    | Stops the Traefik gateway.                                                                                                                  |
+| `make build`           | Rebuilds the devbox image for the host's native architecture (amd64/arm64), tagged with `VERSION`.                                          |
+| `make build-multiarch` | Builds `amd64`+`arm64` from the Compose config with `buildx`; requires the Docker buildx plugin and `PUSH=1` to push a multi-arch manifest. |
+| `make run-dev`         | Runs the devbox in the foreground (`docker compose up`, attached logs); use `docker compose up -d` for detached mode.                       |
+| `make sync-examples`   | Rewrites the pinned devbox image version in `examples/*.yaml` from `VERSION` (run after bumping it).                                        |
+| `make sbx-build`       | Builds the devbox image (`make build`) and loads it into Docker Sandboxes via `sbx template load`.                                          |
+| `make sbx-plan`        | Shows the Docker Sandboxes environment plan.                                                                                                |
+| `make sbx-run`         | Creates or attaches the Docker Sandboxes devbox (uses the current directory as workspace).                                                  |
+| `make sbx-stop`        | Stops the Docker Sandboxes devbox.                                                                                                          |
+| `make sbx-rm`          | Removes the Docker Sandboxes devbox and its state.                                                                                          |
+| `make sbx-ports`       | Shows published ports of the Docker Sandboxes devbox.                                                                                       |
+| `make sbx-shell`       | Opens a shell inside the Docker Sandboxes devbox.                                                                                           |
+
+```bash
+make help
+make build-multiarch            # build amd64+arm64 (cache only)
+make build-multiarch PUSH=1     # build and push the multi-arch manifest
+```
+
+### Environment Variables (`.env`)
+
+| Variable                   | Description                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `PROJECT_NAME`             | Name used for the container and mount target (`/workspace/<PROJECT_NAME>`).                      |
+| `OPENCODE_PROFILE`         | Config profile to load: `work` or `personal` (default: `personal`).                              |
+| `OPENCODE_SERVER_PASSWORD` | Password to authenticate with the server (username is fixed to `opencode` in V2).                |
+| `DEVBOX_VERSION`           | Image tag for `docker-compose.yaml` (set automatically from `VERSION` by `make`, or explicitly). |
+
 > **Note:** `package.json`, `package-lock.json`, and `node_modules/` are **not versioned** (they are listed in `.gitignore`). A fresh clone will not contain them, and they are not required at runtime.
 
 ## Agents (`agents/`)
@@ -201,68 +264,6 @@ The container runs `opencode serve` on port `4096`, reachable through the Traefi
 > **Using in a target repository:** copy `examples/docker-compose-devbox.yaml` into the target repository as `docker-compose-devbox.yaml`. It uses Compose `include:` to inherit `${HOME}/.config/opencode/docker-compose.yaml` (with `project_directory: .`) and overrides only project-specific settings (`working_dir`, `image`, `OPENCODE_PROFILE`, extra volumes/ports/env). Run it with `PROJECT_NAME=$(basename "$PWD") docker compose -f docker-compose-devbox.yaml up -d` (do not also pass `docker-compose.yaml`: `include:` already pulls in `${HOME}/.config/opencode/docker-compose.yaml`), or `make run-dev` (pass `COMPOSE_FILE=docker-compose-devbox.yaml` when the file is renamed). The pinned `image:` tag is synced with `VERSION` by `make sync-examples`.
 
 > **Build context:** `docker-compose.yaml` builds from `.` (this repository), so build the image here with `make build` (or `make build-multiarch`) before starting a target repository's `docker-compose-devbox.yaml`.
-
-### Usage
-
-From this repository (gateway + image build):
-
-```bash
-cp .env.example .env      # fill in the variables
-# Start the gateway once (creates the external traefik-net network)
-make gateway-up
-# Build the devbox image tagged with VERSION
-make build
-```
-
-In a target repository (using `examples/docker-compose-devbox.yaml` copied as `docker-compose-devbox.yaml`):
-
-```bash
-PROJECT_NAME=$(basename "$PWD") docker compose -f docker-compose-devbox.yaml up -d
-# Server available at http://${PROJECT_NAME}.docker.localhost
-```
-
-Or directly from this repository:
-
-```bash
-set -a && . ./VERSION && set +a
-PROJECT_NAME=$(basename "$PWD") docker compose -f docker-compose.yaml up -d
-```
-
-### Makefile
-
-Shortcuts for the commands above (defaults `PROJECT_NAME` to the current directory name and reads package versions and `DEVBOX_VERSION` from `VERSION`; override with `make <target> PROJECT_NAME=foo`):
-
-| Target                 | Description                                                                                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `make help`            | Lists all available targets.                                                                                                                |
-| `make gateway-up`      | Starts the Traefik gateway (creates the external `traefik-net` network).                                                                    |
-| `make gateway-down`    | Stops the Traefik gateway.                                                                                                                  |
-| `make build`           | Rebuilds the devbox image for the host's native architecture (amd64/arm64), tagged with `VERSION`.                                          |
-| `make build-multiarch` | Builds `amd64`+`arm64` from the Compose config with `buildx`; requires the Docker buildx plugin and `PUSH=1` to push a multi-arch manifest. |
-| `make run-dev`         | Runs the devbox in the foreground (`docker compose up`, attached logs); use `docker compose up -d` for detached mode.                       |
-| `make sync-examples`   | Rewrites the pinned devbox image version in `examples/*.yaml` from `VERSION` (run after bumping it).                                        |
-| `make sbx-build`       | Builds the devbox image (`make build`) and loads it into Docker Sandboxes via `sbx template load`.                                          |
-| `make sbx-plan`        | Shows the Docker Sandboxes environment plan.                                                                                                |
-| `make sbx-run`         | Creates or attaches the Docker Sandboxes devbox (uses the current directory as workspace).                                                  |
-| `make sbx-stop`        | Stops the Docker Sandboxes devbox.                                                                                                          |
-| `make sbx-rm`          | Removes the Docker Sandboxes devbox and its state.                                                                                          |
-| `make sbx-ports`       | Shows published ports of the Docker Sandboxes devbox.                                                                                       |
-| `make sbx-shell`       | Opens a shell inside the Docker Sandboxes devbox.                                                                                           |
-
-```bash
-make help
-make build-multiarch            # build amd64+arm64 (cache only)
-make build-multiarch PUSH=1     # build and push the multi-arch manifest
-```
-
-### Environment Variables (`.env`)
-
-| Variable                   | Description                                                                                      |
-| -------------------------- | ------------------------------------------------------------------------------------------------ |
-| `PROJECT_NAME`             | Name used for the container and mount target (`/workspace/<PROJECT_NAME>`).                      |
-| `OPENCODE_PROFILE`         | Config profile to load: `work` or `personal` (default: `personal`).                              |
-| `OPENCODE_SERVER_PASSWORD` | Password to authenticate with the server (username is fixed to `opencode` in V2).                |
-| `DEVBOX_VERSION`           | Image tag for `docker-compose.yaml` (set automatically from `VERSION` by `make`, or explicitly). |
 
 ## Docker Sandboxes Devbox
 
