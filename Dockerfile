@@ -14,7 +14,8 @@ RUN rm -rf /usr/local/go/test /usr/local/go/doc /usr/local/go/api
 FROM node:${NODE_MAJOR}-bookworm-slim AS node
 ARG OPENCODE_VERSION
 ARG OPENSPEC_VERSION
-RUN npm install -g @opencode/cli@${OPENCODE_VERSION} @fission-ai/openspec@${OPENSPEC_VERSION} \
+RUN npm install -g --allow-scripts=@opencode/cli \
+        @opencode/cli@${OPENCODE_VERSION} @fission-ai/openspec@${OPENSPEC_VERSION} \
     && npm cache clean --force \
     && rm -rf /root/.npm /tmp/*
 

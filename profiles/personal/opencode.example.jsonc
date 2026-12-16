@@ -1,44 +1,20 @@
 {
   // Personal profile — activate with:
   //   export OPENCODE_CONFIG=~/.config/opencode/profiles/personal/opencode.jsonc
-  // Merged on top of the global config (~/.config/opencode/opencode.jsonc),
-  // so only include the settings that differ for personal use.
   "$schema": "https://opencode.ai/config.json",
   "model": "deepseek/deepseek-flash",
   "default_agent": "resolver",
   "permissions": [
-    {
-      "action": "skill",
-      "resource": "*",
-      "effect": "allow"
-    },
-    {
-      "action": "skill",
-      "resource": "experimental-*",
-      "effect": "ask"
-    }
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "skill", "resource": "experimental-*", "effect": "ask" }
   ],
   "agents": {
-    "title": {
-      "model": "deepseek/deepseek-flash"
-    },
-    "spec_driven": {
-      "disabled": true
-    },
-    "researcher": {
-      "disabled": true
-    },
-    "spec_author": {
-      "disabled": true
-    },
-    "tester": {
-      "disabled": true
-    },
-    "reviewer": {
-      "disabled": true
-    },
-    "security_reviewer": {
-      "disabled": true
-    }
+    "title": { "model": "deepseek/deepseek-flash" },
+    "spec_driven": { "disabled": true },
+    "researcher": { "disabled": true },
+    "spec_author": { "disabled": true },
+    "tester": { "disabled": true },
+    "reviewer": { "disabled": true },
+    "security_reviewer": { "disabled": true }
   }
 }

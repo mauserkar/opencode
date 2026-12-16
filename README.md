@@ -241,13 +241,13 @@ In the Docker devbox, set `OPENCODE_PROFILE` (`work`, `personal`) in `.env`; the
 
 Image based on `ubuntu:26.04` with the tooling required for the workflow:
 
-- **Go** 1.27.1
-- **Node.js** 20
-- **Python** 3.15 (standalone, installed via `uv` 0.13.10)
-- **OpenTofu** 1.13.0
-- **OpenCode** 2.5.0
-- **OpenSpec** 2.2.0
-- **CLI utilities**: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.54.3), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.37.2), `helm` (4.3.1), `make`, `glab` (GitLab CLI).
+- **Go** 1.27.5
+- **Node.js** 26
+- **Python** 3.15 (standalone, installed via `uv` 0.13.15)
+- **OpenTofu** 1.13.11
+- **OpenCode** 2.5.1
+- **OpenSpec** 2.4.1
+- **CLI utilities**: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.54.3), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.37.4), `helm` (4.3.3), `make`, `glab` (GitLab CLI).
 
 Tool and runtime versions (along with `DEVBOX_VERSION` for the image tag `opencode-devbox:${DEVBOX_VERSION}`) are defined in `VERSION` and exported by the `Makefile` into `docker-compose.yaml` (`build.args`). After bumping `VERSION`, run `make sync-examples` to update the pinned image tags in `examples/`. The `Dockerfile` ARGs intentionally have no defaults, so every build must go through Compose / `make` (or pass the args explicitly).
 

@@ -7,23 +7,11 @@
   "model": "google-vertex/gemini-4-neon",
   "default_agent": "resolver",
   "permissions": [
-    {
-      "action": "skill",
-      "resource": "*",
-      "effect": "allow"
-    },
-    {
-      "action": "skill",
-      "resource": "experimental-*",
-      "effect": "deny"
-    }
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "skill", "resource": "experimental-*", "effect": "deny" }
   ],
   "policies": [
-    {
-      "action": "provider.use",
-      "resource": "opencode",
-      "effect": "deny"
-    }
+    { "action": "provider.use", "resource": "opencode", "effect": "deny" }
   ],
   "mcp": {
     "servers": {
