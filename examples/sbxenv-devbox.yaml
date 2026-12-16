@@ -1,6 +1,6 @@
 # Usage:
 #   Copy this file to your target repository as `sbxenv-devbox.yaml`
-#   Run sbx env run sbxenv-devbox.yaml --env-arg projectName="$(basename "$PWD")" --env-arg configDir="$HOME/.config/opencode"
+#   Run: sbx env run sbxenv-devbox.yaml --env-arg projectName="$(basename "$PWD")" --env-arg configDir="$HOME/.config/opencode" -d
 
 schemaVersion: "1"
 name: opencode-devbox-${{ env.args.projectName }}
