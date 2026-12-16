@@ -1,22 +1,8 @@
-# Version control
-.git
-.gitignore
-
-# Local dependencies (host)
-node_modules
-package.json
-package-lock.json
-
-# Python bytecode
-__pycache__/
-*.py[cod]
-
-# Secrets and local env
-.env
-.env.*
-!.env.example
-profiles/work/opencode.json*
-
-# Docs / compose / image definition (not needed in build context)
-*.md
-docker-compose.yaml
+# The Dockerfile copies nothing from the build context: every toolchain and
+# binary comes from other build stages or base images. Ignore everything by
+# default so local files that may contain secrets (.env*, local profiles,
+# certs, keys, npmrc, terraform state, credentials, ...) are never sent to the
+# builder. Add an explicit `!path` entry below only if a future Dockerfile
+# stage really needs a file from the context.
+**
+!Dockerfile

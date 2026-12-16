@@ -19,7 +19,7 @@ services:
         YQ_VERSION: ${YQ_VERSION}
         PYTHON_VERSION: ${PYTHON_VERSION}
     # platform: linux/amd64
-    image: opencode-devbox:${DEVBOX_VERSION}
+    image: ${DEVBOX_IMAGE:-opencode-devbox}:${DEVBOX_VERSION}
     container_name: opencode-devbox-${PROJECT_NAME}
     command: ["--log-level", "debug", "--print-logs"]
     working_dir: /workspace

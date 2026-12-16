@@ -9,8 +9,13 @@ include:
 services:
   opencode:
     working_dir: /workspace/${PROJECT_NAME}
-    #   The image tag is kept in sync with VERSION by `make sync-examples`.
-    image: opencode-devbox:3.6.0
+    #   Published by the GitHub Actions pipeline to GHCR; the tag is kept in
+    #   sync with VERSION by `make sync-examples`. To use a locally built image
+    #   instead, point `image:` to opencode-devbox:<DEVBOX_VERSION>.
+    image: ghcr.io/mauserkar/opencode:3.6.0
+    # Do not inherit the base compose `build:` section (it resolves against this
+    # target repository and would try to build the wrong Dockerfile).
+    build: !reset null
     environment:
       - OPENCODE_PROFILE=work
       # Add project-specific environment variables here:

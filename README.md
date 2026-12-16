@@ -249,7 +249,9 @@ Image based on `ubuntu:26.04` with the tooling required for the workflow:
 - **OpenSpec** 2.4.1
 - **CLI utilities**: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.54.3), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.37.4), `helm` (4.3.3), `make`, `glab` (GitLab CLI).
 
-Tool and runtime versions (along with `DEVBOX_VERSION` for the image tag `opencode-devbox:${DEVBOX_VERSION}`) are defined in `VERSION` and exported by the `Makefile` into `docker-compose.yaml` (`build.args`). After bumping `VERSION`, run `make sync-examples` to update the pinned image tags in `examples/`. The `Dockerfile` ARGs intentionally have no defaults, so every build must go through Compose / `make` (or pass the args explicitly).
+Tool and runtime versions (along with `DEVBOX_VERSION` for the image tag `opencode-devbox:${DEVBOX_VERSION}`) are defined in `VERSION` and exported by the `Makefile` into `docker-compose.yaml` (`build.args`). `DEVBOX_IMAGE` optionally overrides the image repository (default `opencode-devbox`). After bumping `VERSION`, run `make sync-examples` to update the pinned image tags in `examples/`. The `Dockerfile` ARGs intentionally have no defaults, so every build must go through Compose / `make` (or pass the args explicitly).
+
+GitHub Actions (`.github/workflows/build.yml`) builds both architectures on PRs and pushes `ghcr.io/mauserkar/opencode:${DEVBOX_VERSION}` to GHCR on pushes to `main` (`GITHUB_TOKEN`, `packages: write`).
 
 `docker-compose.yaml` mounts:
 
@@ -261,9 +263,9 @@ The container runs `opencode serve` on port `4096`, reachable through the Traefi
 
 > **Security note:** `OPENCODE_SERVER_PASSWORD` is passed as a container environment variable and is therefore visible via `docker inspect`. OpenCode V2 uses the fixed username `opencode`; `OPENCODE_SERVER_USERNAME` is not read. Keep `.env` out of version control.
 
-> **Using in a target repository:** copy `examples/docker-compose-devbox.yaml` into the target repository as `docker-compose-devbox.yaml`. It uses Compose `include:` to inherit `${HOME}/.config/opencode/docker-compose.yaml` (with `project_directory: .`) and overrides only project-specific settings (`working_dir`, `image`, `OPENCODE_PROFILE`, extra volumes/ports/env). Run it with `PROJECT_NAME=$(basename "$PWD") docker compose -f docker-compose-devbox.yaml up -d` (do not also pass `docker-compose.yaml`: `include:` already pulls in `${HOME}/.config/opencode/docker-compose.yaml`), or `make run-dev` (pass `COMPOSE_FILE=docker-compose-devbox.yaml` when the file is renamed). The pinned `image:` tag is synced with `VERSION` by `make sync-examples`.
+> **Using in a target repository:** copy `examples/docker-compose-devbox.yaml` into the target repository as `docker-compose-devbox.yaml`. It uses Compose `include:` to inherit `${HOME}/.config/opencode/docker-compose.yaml` (with `project_directory: .`) and overrides only project-specific settings (`working_dir`, `image`, `OPENCODE_PROFILE`, extra volumes/ports/env) and clears the inherited `build:` section (`build: !reset null`) so Compose never builds the target repository's own Dockerfile. It pulls the published image `ghcr.io/mauserkar/opencode:${DEVBOX_VERSION}`; if the GHCR package is private, log in first with `docker login ghcr.io` (PAT with `read:packages`). To use a locally built image instead, set `image: opencode-devbox:<DEVBOX_VERSION>` after `make build`. Run it with `PROJECT_NAME=$(basename "$PWD") docker compose -f docker-compose-devbox.yaml up -d` (do not also pass `docker-compose.yaml`: `include:` already pulls in `${HOME}/.config/opencode/docker-compose.yaml`), or `make run-dev` (pass `COMPOSE_FILE=docker-compose-devbox.yaml` when the file is renamed). The pinned `image:` tag is synced with `VERSION` by `make sync-examples`.
 
-> **Build context:** `docker-compose.yaml` builds from `.` (this repository), so build the image here with `make build` (or `make build-multiarch`) before starting a target repository's `docker-compose-devbox.yaml`.
+> **Build context:** `docker-compose.yaml` builds from `.` (this repository); `make build` (or `make build-multiarch`) is only needed for local development and the `sbx` workflow (`make sbx-build`), since target repositories pull the image published to GHCR by CI.
 
 ## Docker Sandboxes Devbox
 
