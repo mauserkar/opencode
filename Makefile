@@ -22,9 +22,10 @@ SBX_ARGS             := --env-arg projectName=$(PROJECT_NAME) \
                         --env-arg profile=$(SBX_PROFILE) \
                         --env-arg serverPassword=$(SBX_SERVER_PASSWORD)
 
-export DEVBOX_VERSION DEVBOX_IMAGE GO_VERSION HELM_VERSION KUBECTL_VERSION \
-       NODE_MAJOR OPENCODE_VERSION OPENSPEC_VERSION OPENTOFU_VERSION \
-       PYTHON_VERSION UV_VERSION YQ_VERSION PROJECT_NAME
+export DEVBOX_VERSION DEVBOX_IMAGE GO_VERSION GRAPHIFY_PYTHON_VERSION \
+       GRAPHIFY_VERSION HELM_VERSION KUBECTL_VERSION NODE_MAJOR \
+       OPENCODE_VERSION OPENSPEC_VERSION OPENTOFU_VERSION PYTHON_VERSION \
+       UV_VERSION YQ_VERSION PROJECT_NAME
 
 .PHONY: help gateway-up gateway-down build build-multiarch run-dev sync-examples \
         sbx-build sbx-plan sbx-run sbx-stop sbx-rm sbx-ports sbx-shell

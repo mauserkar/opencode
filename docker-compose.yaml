@@ -9,6 +9,8 @@ services:
       dockerfile: Dockerfile
       args:
         GO_VERSION: ${GO_VERSION}
+        GRAPHIFY_PYTHON_VERSION: ${GRAPHIFY_PYTHON_VERSION}
+        GRAPHIFY_VERSION: ${GRAPHIFY_VERSION}
         NODE_MAJOR: ${NODE_MAJOR}
         OPENTOFU_VERSION: ${OPENTOFU_VERSION}
         UV_VERSION: ${UV_VERSION}

@@ -160,6 +160,7 @@ merge ──▶ archive                            (integration)
 | `devops-engineer`         | Builds CI/CD pipelines (GitHub Actions, GitLab CI), Dockerfiles, Kubernetes/Terraform delivery, deployment strategies, and incident runbooks.                        |
 | `fastapi-expert`          | Builds async Python APIs with FastAPI, Pydantic V2, async SQLAlchemy, PyJWT authentication, and `pytest`/`httpx` async tests.                                        |
 | `golang-developer`        | Implements idiomatic concurrent Go services (goroutines, channels, generics, gRPC/REST, `pprof`, table-driven `-race` tests).                                        |
+| `graphify`                | Turns a repo into a local queryable knowledge graph and visualizations (`docs/graphify/`: `graph.json`, `GRAPH_REPORT.md`, `graph.html`) via the `graphify` CLI.     |
 | `jira-issue-management`   | Creates, updates, searches, lists, or comments on Jira issues during a session (requires the `jira` MCP server running, `JIRA_TOKEN` and `JIRA_BASE_URL`).           |
 | `kubernetes-specialist`   | Authors and troubleshoots Kubernetes workloads, Helm charts, RBAC, NetworkPolicies, storage, service meshes, and GitOps pipelines.                                   |
 | `mcp-developer`           | Builds, validates, and hardens Model Context Protocol (MCP) servers and clients in TypeScript (`zod`) or Python (`FastMCP`/`pydantic`).                              |
@@ -176,6 +177,21 @@ merge ──▶ archive                            (integration)
 Nested under `skills/_experimental/` with IDs prefixed `experimental-*` (V2 discovers `SKILL.md` in grouping directories). The base config leaves `skill` at the default `allow`; each profile narrows it with explicit rules (`experimental-*` — `ask` in `personal`, `deny` in `work`):
 
 `experimental-cloud-architect`, `experimental-code-reviewer`, `experimental-database-optimizer`, `experimental-monitoring-expert`, `experimental-secure-code-guardian`, `experimental-security-reviewer`, `experimental-sre-engineer`.
+
+### Graphify (`skills/graphify/`)
+
+The `graphify` skill wraps the [`graphify`](https://github.com/Graphify-Labs/graphify) CLI (`graphifyy` package) to build and query a local knowledge graph of a repository. Outputs are always stored in `docs/graphify/` inside the repository root (`GRAPHIFY_OUT=docs/graphify`; the devbox image sets this by default). Typical local flow (no API key or model needed for code):
+
+```bash
+GRAPHIFY_OUT=docs/graphify graphify extract . --code-only
+GRAPHIFY_OUT=docs/graphify graphify cluster-only . --no-label     # writes docs/graphify/GRAPH_REPORT.md + graph.html
+GRAPHIFY_OUT=docs/graphify graphify query "auth database" --budget 1000 --graph docs/graphify/graph.json
+GRAPHIFY_OUT=docs/graphify graphify path "ServiceA" "ServiceB" --graph docs/graphify/graph.json
+GRAPHIFY_OUT=docs/graphify graphify explain "SymbolName" --graph docs/graphify/graph.json
+GRAPHIFY_OUT=docs/graphify graphify export callflow-html --graph docs/graphify/graph.json --output docs/graphify/callflow.html
+```
+
+Do not use `extract --out` (it appends `/graphify-out/`); set `GRAPHIFY_OUT=docs/graphify` instead. Outputs live in `docs/graphify/` (`graph.json`, `GRAPH_REPORT.md`, `graph.html`, `manifest.json`, `cache/`). Commit `graph.json`/`GRAPH_REPORT.md` only if the target repo wants to share the graph, and add `docs/graphify/cache/` to its `.gitignore`. Outside the devbox install the CLI with `uv tool install graphifyy` (requires Python 3.11.5–3.14).
 
 ## MCP Servers (`mcps/`)
 
@@ -247,6 +263,7 @@ Image based on `ubuntu:26.04` with the tooling required for the workflow:
 - **OpenTofu** 1.13.11
 - **OpenCode** 2.5.1
 - **OpenSpec** 2.4.1
+- **Graphify** 0.9.130 (knowledge-graph CLI, isolated `uv` tool env on Python 3.14)
 - **CLI utilities**: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.54.3), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.37.4), `helm` (4.3.3), `make`, `glab` (GitLab CLI).
 
 Tool and runtime versions (along with `DEVBOX_VERSION` for the image tag `opencode-devbox:${DEVBOX_VERSION}`) are defined in `VERSION` and exported by the `Makefile` into `docker-compose.yaml` (`build.args`). `DEVBOX_IMAGE` optionally overrides the image repository (default `opencode-devbox`). After bumping `VERSION`, run `make sync-examples` to update the pinned image tags in `examples/`. The `Dockerfile` ARGs intentionally have no defaults, so every build must go through Compose / `make` (or pass the args explicitly).

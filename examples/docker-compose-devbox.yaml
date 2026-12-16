@@ -12,7 +12,7 @@ services:
     #   Published by the GitHub Actions pipeline to GHCR; the tag is kept in
     #   sync with VERSION by `make sync-examples`. To use a locally built image
     #   instead, point `image:` to opencode-devbox:<DEVBOX_VERSION>.
-    image: ghcr.io/mauserkar/opencode:3.6.0
+    image: ghcr.io/mauserkar/opencode:3.7.0
     # Do not inherit the base compose `build:` section (it resolves against this
     # target repository and would try to build the wrong Dockerfile).
     build: !reset null
