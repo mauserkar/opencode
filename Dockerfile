@@ -92,6 +92,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     glab \
     jq \
     less \
+    libatomic1 \
     make \
     ripgrep \
     tree \
