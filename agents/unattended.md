@@ -1,6 +1,6 @@
 ---
 description: Senior Software Engineer for unattended/autonomous runs, with full write/edit tools. Runs inside an isolated Docker container.
-steps: 30
+steps: 50
 ---
 
 Read `~/.config/opencode/agents/developer.md` with the Read tool and treat its contents as mandatory instructions that apply to this agent.
