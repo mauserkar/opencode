@@ -9,6 +9,9 @@ PLATFORMS            := linux/amd64,linux/arm64
 PUSH                 ?= 0
 PROJECT_NAME         ?= $(notdir $(CURDIR))
 
+JIRA_MCP_CONTEXT     := mcps/jira
+JIRA_MCP_TAGS        ?= jira-mcp:latest
+
 SBX                  ?= sbx
 SBX_ENV_FILE         ?= sbxenv.yaml
 SBX_CONFIG_DIR       ?= $(HOME)/.config/opencode
@@ -27,8 +30,8 @@ export DEVBOX_VERSION DEVBOX_IMAGE GO_VERSION GRAPHIFY_PYTHON_VERSION \
        OPENCODE_VERSION OPENSPEC_VERSION OPENTOFU_VERSION PYTHON_VERSION \
        UV_VERSION YQ_VERSION PROJECT_NAME
 
-.PHONY: help gateway-up gateway-down build build-multiarch run-dev sync-examples \
-        sbx-build sbx-plan sbx-run sbx-stop sbx-rm sbx-ports sbx-shell
+.PHONY: help gateway-up gateway-down build build-multiarch build-jira-mcp run-dev \
+        sync-examples sbx-build sbx-plan sbx-run sbx-stop sbx-rm sbx-ports sbx-shell
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -51,6 +54,18 @@ build-multiarch: ## Build amd64+arm64 from compose config with buildx (PUSH=1 to
 	docker buildx bake -f $(COMPOSE_FILE) \
 		--set "opencode.platform=$(PLATFORMS)" \
 		$(if $(filter 1,$(PUSH)),--push,--set "opencode.output=type=cacheonly")
+
+build-jira-mcp: ## Build amd64+arm64 Jira MCP image (PUSH=1 pushes JIRA_MCP_TAGS)
+	@docker buildx version 2>/dev/null | grep -q 'buildx' || { \
+		echo "error: docker buildx is required for multi-arch builds."; \
+		echo "Install the Docker buildx plugin: https://docs.docker.com/build/install-buildx/"; \
+		exit 1; \
+	}
+	docker buildx build $(JIRA_MCP_CONTEXT) \
+		--file $(JIRA_MCP_CONTEXT)/Dockerfile \
+		--platform $(PLATFORMS) \
+		$(addprefix --tag ,$(JIRA_MCP_TAGS)) \
+		$(if $(filter 1,$(PUSH)),--push,--output type=cacheonly)
 
 run-dev: ## Run opencode devbox
 	$(COMPOSE) -f $(COMPOSE_FILE) up

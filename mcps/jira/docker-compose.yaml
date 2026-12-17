@@ -5,7 +5,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: jira-mcp:1.0.2
+    image: ${JIRA_MCP_IMAGE:-jira-mcp:1.0.2}
     container_name: opencode-mcp-jira
     env_file:
       - path: .env

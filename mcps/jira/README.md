@@ -59,6 +59,21 @@ make logs    # follow logs
 make down    # stop and remove
 ```
 
+CI publishes a multi-arch image to GHCR on pushes to `main`:
+`ghcr.io/mauserkar/opencode/jira-mcp:latest` (plus a per-commit
+`:<sha>` tag). To run the published image instead of building locally,
+point `JIRA_MCP_IMAGE` at it and pull it first (the service also defines
+`build:`, so `up` alone would build instead of pull):
+
+```bash
+export JIRA_MCP_IMAGE=ghcr.io/mauserkar/opencode/jira-mcp:latest
+docker compose pull
+docker compose up -d
+```
+
+If the GHCR package is private, log in first with `docker login ghcr.io`
+(PAT with `read:packages`).
+
 ## Running the CLI locally (no Docker)
 
 Requires only a Python 3 interpreter. Reads config from the environment,

@@ -268,7 +268,10 @@ Image based on `ubuntu:26.04` with the tooling required for the workflow:
 
 Tool and runtime versions (along with `DEVBOX_VERSION` for the image tag `opencode-devbox:${DEVBOX_VERSION}`) are defined in `VERSION` and exported by the `Makefile` into `docker-compose.yaml` (`build.args`). `DEVBOX_IMAGE` optionally overrides the image repository (default `opencode-devbox`). After bumping `VERSION`, run `make sync-examples` to update the pinned image tags in `examples/`. The `Dockerfile` ARGs intentionally have no defaults, so every build must go through Compose / `make` (or pass the args explicitly).
 
-GitHub Actions (`.github/workflows/build.yml`) builds both architectures on PRs and pushes `ghcr.io/mauserkar/opencode:${DEVBOX_VERSION}` to GHCR on pushes to `main` (`GITHUB_TOKEN`, `packages: write`).
+GitHub Actions (`.github/workflows/build.yml`) builds both architectures on PRs and, on pushes to `main` (and manual dispatches), pushes to GHCR (`GITHUB_TOKEN`, `packages: write`):
+
+- `ghcr.io/mauserkar/opencode:${DEVBOX_VERSION}` — the devbox image (`make build-multiarch`).
+- `ghcr.io/mauserkar/opencode/jira-mcp:latest` (plus a per-commit `:<sha>` tag) — the Jira MCP image from `mcps/jira` (`make build-jira-mcp`, see `mcps/jira/README.md`).
 
 `docker-compose.yaml` mounts:
 
