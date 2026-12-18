@@ -1,8 +1,0 @@
-# The Dockerfile only needs the three files below. Ignore everything else so
-# local files that may contain secrets (.env with the Jira token, caches,
-# virtualenvs) are never sent to the builder.
-*
-!Dockerfile
-!requirements.txt
-!jira.py
-!server.py

@@ -72,8 +72,8 @@ help: report the error instead.
 
 - Read the proxy only from `$HTTP_PROXY`; no other variable.
 - Never use `-k` / `--no-check-certificate` on requests that carry tokens,
-  passwords, or other credentials (e.g. `Authorization` headers, Jira API
-  calls). Report the error and ask the user.
+  passwords, or other credentials (e.g. `Authorization` headers, API calls).
+  Report the error and ask the user.
 - Never print the raw value of `HTTP_PROXY`.
 - Hosts listed in `NO_PROXY` (internal services) must bypass the proxy.
 

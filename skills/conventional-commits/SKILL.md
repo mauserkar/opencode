@@ -50,7 +50,7 @@ This skill **proposes** the message; it never commits on its own.
      at most 72 characters.
    - Add a body only when the *why* is not obvious from the diff; separate
      it from the header with a blank line.
-   - Add footers when relevant, e.g. `Refs: PROJ-123` (Jira issue key).
+   - Add footers when relevant, e.g. `Refs: PROJ-123` (issue key).
    - If the diff mixes unrelated changes, suggest splitting it into several
      commits and propose one message per commit.
 

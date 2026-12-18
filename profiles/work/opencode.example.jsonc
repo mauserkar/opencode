@@ -13,14 +13,6 @@
   "policies": [
     { "action": "provider.use", "resource": "opencode", "effect": "deny" }
   ],
-  "mcp": {
-    "servers": {
-      "jira": {
-        "type": "remote",
-        "url": "http://opencode-mcp-jira:8000/mcp"
-      }
-    }
-  },
   "agents": {
     "title": {
       "model": "google-vertex/gemini-4-neon"

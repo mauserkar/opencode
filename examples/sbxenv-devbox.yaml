@@ -1,6 +1,6 @@
 # Usage:
 #   Copy this file to your target repository as `sbxenv-devbox.yaml`
-#   Run: sbx env run sbxenv-devbox.yaml --env-arg projectName="$(basename "$PWD")" --env-arg configDir="$HOME/.config/opencode" -d
+#   Run: sbx env run sbxenv-devbox.yaml --env-arg projectName="$(basename "$PWD")" --env-arg configDir="$HOME/.config/opencode" -d -f
 
 schemaVersion: "1"
 name: opencode-devbox-${{ env.args.projectName }}
@@ -30,7 +30,7 @@ additionalWorkspaces:
 
 ports:
   - sandbox: 4096
-    host: 4096
+    host: 0 # random port
 
 env:
   LOG_LEVEL: debug

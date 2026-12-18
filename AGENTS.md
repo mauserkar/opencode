@@ -7,7 +7,7 @@ automatically by OpenCode from `$XDG_CONFIG_HOME/opencode/AGENTS.md`
 project-level `AGENTS.md`.
 
 Do not duplicate repository-specific conventions here (build commands,
-architecture, OpenSpec/Jira workflow, etc.) — those belong in the project's
+architecture, OpenSpec workflow, etc.) — those belong in the project's
 own root `AGENTS.md`, which is versioned with the repo.
 
 ## Language
@@ -67,10 +67,9 @@ disagree, the `permissions` rule wins.
   instead.
 - Never write a real secret value into a tracked file. `.env.example` and
   similar template files must only ever contain placeholders.
-- If a required credential is missing (`JIRA_TOKEN`, `JIRA_BASE_URL`,
-  `JIRA_EPIC_FIELD`, cloud credentials, etc.), surface the error message
-  as-is and ask the user to set it. Never invent, guess, or silently fall
-  back to a hardcoded org-specific value.
+- If a required credential is missing (API tokens, cloud credentials, etc.),
+  surface the error message as-is and ask the user to set it. Never invent,
+  guess, or silently fall back to a hardcoded org-specific value.
 - Treat `**/.ssh/**`, `**/.kube/**`, `**/.gcloud/**`, `**/.gnupg/**`, and
   `**/.docker/config.json` the same way as secrets: read-only-denied
   material, not something to work around by reading a parent directory or
@@ -108,8 +107,7 @@ When writing or reviewing code (see `agents/security_reviewer.md` for the
 dedicated review checklist), always flag rather than silently work around:
 
 - hardcoded secrets, tokens, or credentials in source, config, or tests
-- string-built SQL/shell/JQL queries instead of parameterized or escaped
-  ones (see `_escape_jql` in `mcps/jira/jira.py` for the pattern to follow)
+- string-built SQL/shell queries instead of parameterized or escaped ones
 - unsafe deserialization (`pickle`, `eval`, `exec` on untrusted input)
 - missing input validation on anything crossing a trust boundary (API
   payloads, CLI args, file contents from outside the repo)

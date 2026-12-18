@@ -10,7 +10,6 @@ Personal [OpenCode](https://opencode.ai) configuration plus a reproducible Docke
 ├── commands/                    # Custom slash commands
 ├── skills/                      # Reusable skills
 ├── scripts/                     # Optional helper scripts (mounted read-only, empty by default)
-├── mcps/                        # MCP servers (e.g. mcps/jira, dockerized)
 ├── examples/                    # Starter configs to copy into target repos (Compose and sbx)
 ├── opencode.jsonc               # OpenCode configuration (base)
 ├── cli.json                     # OpenCode V2 CLI (TUI) settings
@@ -147,7 +146,6 @@ merge ──▶ archive                            (integration)
 | `/changelog`  | Updates `CHANGELOG.md` (Keep a Changelog format), computes the SemVer bump, updates the manifest, and creates the release commit.                         |
 | `/format`     | Formats Python (`ruff`/`black`/`isort`), Terraform (`terraform fmt`), or Go (`gofmt`/`goimports`) code and shows `git diff --stat`.                       |
 | `/versioning` | Audits and implements version support (`--version`, `/version` endpoint, `__version__`, …) based on project type, integrating with OpenSpec when present. |
-| `/jira`       | Creates, gets, updates, lists, or searches Jira issues and manages their comments via the `jira` MCP server (`mcps/jira/`).                               |
 
 ## Skills (`skills/`)
 
@@ -161,7 +159,6 @@ merge ──▶ archive                            (integration)
 | `fastapi-expert`          | Builds async Python APIs with FastAPI, Pydantic V2, async SQLAlchemy, PyJWT authentication, and `pytest`/`httpx` async tests.                                        |
 | `golang-developer`        | Implements idiomatic concurrent Go services (goroutines, channels, generics, gRPC/REST, `pprof`, table-driven `-race` tests).                                        |
 | `graphify`                | Turns a repo into a local queryable knowledge graph and visualizations (`docs/graphify/`: `graph.json`, `GRAPH_REPORT.md`, `graph.html`) via the `graphify` CLI.     |
-| `jira-issue-management`   | Creates, updates, searches, lists, or comments on Jira issues during a session (requires the `jira` MCP server running, `JIRA_TOKEN` and `JIRA_BASE_URL`).           |
 | `kubernetes-specialist`   | Authors and troubleshoots Kubernetes workloads, Helm charts, RBAC, NetworkPolicies, storage, service meshes, and GitOps pipelines.                                   |
 | `mcp-developer`           | Builds, validates, and hardens Model Context Protocol (MCP) servers and clients in TypeScript (`zod`) or Python (`FastMCP`/`pydantic`).                              |
 | `microservices-architect` | Designs bounded-context microservices, sync/async communication, saga/circuit-breaker resilience, and distributed observability.                                     |
@@ -192,16 +189,6 @@ GRAPHIFY_OUT=docs/graphify graphify export callflow-html --graph docs/graphify/g
 ```
 
 Do not use `extract --out` (it appends `/graphify-out/`); set `GRAPHIFY_OUT=docs/graphify` instead. Outputs live in `docs/graphify/` (`graph.json`, `GRAPH_REPORT.md`, `graph.html`, `manifest.json`, `cache/`). Commit `graph.json`/`GRAPH_REPORT.md` only if the target repo wants to share the graph, and add `docs/graphify/cache/` to its `.gitignore`. Outside the devbox install the CLI with `uv tool install graphifyy` (requires Python 3.11.5–3.14).
-
-## MCP Servers (`mcps/`)
-
-### Jira (`mcps/jira/`)
-
-FastMCP server (`server.py` over `streamable-http` on port `8000`) plus a zero-dependency standalone CLI (`jira.py`). Exposes `jira_create_issue`, `jira_get_issue`, `jira_update_issue`, `jira_add_comment`, `jira_list_comments`, `jira_update_comment`, `jira_delete_comment`, `jira_search_issues`, and `jira_list_issues`.
-
-- Configured via `mcps/jira/.env` (from `mcps/jira/env.sample`: `JIRA_TOKEN`, `JIRA_BASE_URL`, optional `JIRA_PROJECT_ID`, `JIRA_EPIC_FIELD`, etc.).
-- Runs as a hardened container (`opencode-mcp-jira`, `read_only`, `cap_drop: ALL`, `no-new-privileges`) on the external `traefik-net` network with no host-published port; reachable from the devbox at `http://opencode-mcp-jira:8000/mcp` (see `profiles/work/opencode.example.jsonc` under `mcp.servers.jira`).
-- Manage with `make -C mcps/jira build | up | down | logs | restart | clean` (or `make -C mcps/jira install | run` locally). See [`mcps/jira/README.md`](mcps/jira/README.md) for details.
 
 ## OpenCode Configuration (`opencode.jsonc`)
 
@@ -236,7 +223,7 @@ Re-running `openspec init` (or `openspec update`) refreshes the generated files 
 
 Separate **work** and **personal** configurations, each an `opencode.jsonc` that is **merged on top of** the base config (so it only needs the overrides, e.g. `model`/`small_model`, enabled subagents, and MCP servers):
 
-- **`work`** (`profiles/work/opencode.example.jsonc`): sets a single default model (`google-vertex/gemini-4-neon`) for every agent (including `title`), allows all skills except `experimental-*`, denies the `opencode` provider, and wires the remote `jira` MCP server (`http://opencode-mcp-jira:8000/mcp`).
+- **`work`** (`profiles/work/opencode.example.jsonc`): sets a single default model (`google-vertex/gemini-4-neon`) for every agent (including `title`), allows all skills except `experimental-*`, and denies the `opencode` provider.
 - **`personal`** (`profiles/personal/opencode.example.jsonc`): lightweight setup that keeps `resolver`, `developer`, and `unattended` enabled while disabling the multi-agent `spec_driven` pipeline and its subagents.
 
 ```
@@ -271,7 +258,6 @@ Tool and runtime versions (along with `DEVBOX_VERSION` for the image tag `openco
 GitHub Actions (`.github/workflows/build.yml`) builds both architectures on PRs and, on pushes to `main` (and manual dispatches), pushes to GHCR (`GITHUB_TOKEN`, `packages: write`):
 
 - `ghcr.io/mauserkar/opencode:${DEVBOX_VERSION}` — the devbox image (`make build-multiarch`).
-- `ghcr.io/mauserkar/opencode/jira-mcp:latest` (plus a per-commit `:<sha>` tag) — the Jira MCP image from `mcps/jira` (`make build-jira-mcp`, see `mcps/jira/README.md`).
 
 `docker-compose.yaml` mounts:
 
