@@ -246,16 +246,16 @@ Image based on `ubuntu:26.04` with the tooling required for the workflow:
 
 - **Go** 1.27.5
 - **Node.js** 26
-- **Python** 3.15 (standalone, installed via `uv` 0.13.15)
-- **OpenTofu** 1.13.11
-- **OpenCode** 2.5.1
+- **Python** 3.15 (standalone, installed via `uv` 0.14.0)
+- **OpenTofu** 1.13.12
+- **OpenCode** 2.6.3
 - **OpenSpec** 2.4.1
-- **Graphify** 0.9.130 (knowledge-graph CLI, isolated `uv` tool env on Python 3.14)
-- **CLI utilities**: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.54.3), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.37.4), `helm` (4.3.3), `make`, `glab` (GitLab CLI).
+- **Graphify** 0.9.131 (knowledge-graph CLI, isolated `uv` tool env on Python 3.14)
+- **CLI utilities**: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.55.1), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.38.0), `helm` (4.3.3), `make`, `glab` (GitLab CLI).
 
 Tool and runtime versions (along with `DEVBOX_VERSION` for the image tag `opencode-devbox:${DEVBOX_VERSION}`) are defined in `VERSION` and exported by the `Makefile` into `docker-compose.yaml` (`build.args`). `DEVBOX_IMAGE` optionally overrides the image repository (default `opencode-devbox`). After bumping `VERSION`, run `make sync-examples` to update the pinned image tags in `examples/`. The `Dockerfile` ARGs intentionally have no defaults, so every build must go through Compose / `make` (or pass the args explicitly).
 
-GitHub Actions (`.github/workflows/build.yml`) builds both architectures on PRs and, on pushes to `main` (and manual dispatches), pushes to GHCR (`GITHUB_TOKEN`, `packages: write`):
+GitHub Actions (`.github/workflows/build.yml`) builds both architectures and pushes to GHCR (`GITHUB_TOKEN`, `packages: write`) when a tag is pushed:
 
 - `ghcr.io/mauserkar/opencode:${DEVBOX_VERSION}` — the devbox image (`make build-multiarch`).
 
