@@ -122,14 +122,14 @@ disallow_untyped_defs = true
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| Official Docs | `https://docs.python.org/3/` | Standard library or language behavior for the project's pinned Python version |
-| Type System | `references/type-system.md` | Type hints, `mypy`, generics, `Protocol` |
-| Async Patterns | `references/async-patterns.md` | `async`/`await`, `asyncio`, `TaskGroup` |
-| Standard Library | `references/standard-library.md` | `pathlib`, `dataclasses`, `functools`, `itertools` |
-| Testing | `references/testing.md` | `pytest`, fixtures, mocking, `parametrize` |
-| Packaging | `references/packaging.md` | `pyproject.toml`, `uv`/`poetry`/`pip`, distribution |
+| Topic            | Reference                        | Load When                                                                     |
+| ---------------- | -------------------------------- | ----------------------------------------------------------------------------- |
+| Official Docs    | `https://docs.python.org/3/`     | Standard library or language behavior for the project's pinned Python version |
+| Type System      | `references/type-system.md`      | Type hints, `mypy`, generics, `Protocol`                                      |
+| Async Patterns   | `references/async-patterns.md`   | `async`/`await`, `asyncio`, `TaskGroup`                                       |
+| Standard Library | `references/standard-library.md` | `pathlib`, `dataclasses`, `functools`, `itertools`                            |
+| Testing          | `references/testing.md`          | `pytest`, fixtures, mocking, `parametrize`                                    |
+| Packaging        | `references/packaging.md`        | `pyproject.toml`, `uv`/`poetry`/`pip`, distribution                           |
 
 ## Rules
 

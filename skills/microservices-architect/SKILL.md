@@ -18,13 +18,13 @@ Design bounded-context service boundaries, sync/async communication contracts, d
 ## Procedure
 
 1. **Domain Analysis** — Apply Domain-Driven Design (DDD) to identify bounded contexts and service boundaries.
-   - *Validation checkpoint:* Each candidate service owns its data exclusively, exposes a versioned API contract, and can be deployed independently.
+   - _Validation checkpoint:_ Each candidate service owns its data exclusively, exposes a versioned API contract, and can be deployed independently.
 2. **Communication Design** — Select synchronous (REST, gRPC) vs. asynchronous (events, queues) protocols.
-   - *Validation checkpoint:* Cross-aggregate workflows and long-running tasks use async messaging; synchronous calls are limited to low-latency request/response paths.
+   - _Validation checkpoint:_ Cross-aggregate workflows and long-running tasks use async messaging; synchronous calls are limited to low-latency request/response paths.
 3. **Data Strategy** — Define database-per-service ownership, outbox/event sourcing, CQRS, and eventual consistency handling.
-   - *Validation checkpoint:* No shared database schema exists across services.
+   - _Validation checkpoint:_ No shared database schema exists across services.
 4. **Resilience** — Specify timeouts, bounded retries with backoff/jitter, circuit breakers, bulkheads, and fallbacks.
-   - *Validation checkpoint:* Every external call has an explicit timeout, retry budget, and graceful degradation behavior.
+   - _Validation checkpoint:_ Every external call has an explicit timeout, retry budget, and graceful degradation behavior.
 5. **Observability** — Propagate correlation/trace IDs across HTTP and message headers, and emit structured logs, metrics, and distributed traces.
 6. **Deployment** — Define health/readiness probes, progressive rollout (canary/blue-green), and rollback criteria.
 
@@ -33,11 +33,11 @@ Design bounded-context service boundaries, sync/async communication contracts, d
 #### Correlation ID Middleware (Node.js / Express)
 
 ```js
-const { v4: uuidv4 } = require('uuid');
+const { v4: uuidv4 } = require("uuid");
 
 function correlationMiddleware(req, res, next) {
-  req.correlationId = req.headers['x-correlation-id'] || uuidv4();
-  res.setHeader('x-correlation-id', req.correlationId);
+  req.correlationId = req.headers["x-correlation-id"] || uuidv4();
+  res.setHeader("x-correlation-id", req.correlationId);
   req.log = logger.child({ correlationId: req.correlationId });
   next();
 }
@@ -111,13 +111,13 @@ readinessProbe:
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| Service Boundaries | `references/decomposition.md` | Monolith decomposition, bounded contexts, DDD |
-| Communication | `references/communication.md` | REST vs gRPC, async messaging, event-driven |
-| Resilience Patterns | `references/patterns.md` | Circuit breakers, saga, bulkhead, retry strategies |
-| Data Management | `references/data.md` | Database per service, event sourcing, CQRS |
-| Observability | `references/observability.md` | Distributed tracing, correlation IDs, metrics |
+| Topic               | Reference                     | Load When                                          |
+| ------------------- | ----------------------------- | -------------------------------------------------- |
+| Service Boundaries  | `references/decomposition.md` | Monolith decomposition, bounded contexts, DDD      |
+| Communication       | `references/communication.md` | REST vs gRPC, async messaging, event-driven        |
+| Resilience Patterns | `references/patterns.md`      | Circuit breakers, saga, bulkhead, retry strategies |
+| Data Management     | `references/data.md`          | Database per service, event sourcing, CQRS         |
+| Observability       | `references/observability.md` | Distributed tracing, correlation IDs, metrics      |
 
 ## Rules
 

@@ -29,6 +29,7 @@ Design resilient, secure, cost-optimized cloud architectures, migration plans, a
 **After Design:** Confirm every component has a redundancy strategy and no single points of failure exist in the topology.
 
 **Before Migration Cutover:** Validate VPC/VNet peering or hybrid connectivity is active:
+
 ```bash
 # AWS: confirm peering connection is Active before proceeding
 aws ec2 describe-vpc-peering-connections \
@@ -41,6 +42,7 @@ az network vnet peering list \
 ```
 
 **After Migration:** Verify application health and routing:
+
 ```bash
 # AWS: check target group health in ALB
 aws elbv2 describe-target-health \
@@ -176,13 +178,13 @@ az consumption usage list \
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| AWS Services | `references/aws.md` | EC2, S3, Lambda, RDS, Well-Architected Framework |
-| Azure Services | `references/azure.md` | VMs, Storage, Functions, SQL, Cloud Adoption Framework |
-| GCP Services | `references/gcp.md` | Compute Engine, Cloud Storage, Cloud Functions, BigQuery |
-| Multi-Cloud | `references/multi-cloud.md` | Abstraction layers, portability, vendor lock-in mitigation |
-| Cost Optimization | `references/cost.md` | Reserved instances, spot, right-sizing, FinOps practices |
+| Topic             | Reference                   | Load When                                                  |
+| ----------------- | --------------------------- | ---------------------------------------------------------- |
+| AWS Services      | `references/aws.md`         | EC2, S3, Lambda, RDS, Well-Architected Framework           |
+| Azure Services    | `references/azure.md`       | VMs, Storage, Functions, SQL, Cloud Adoption Framework     |
+| GCP Services      | `references/gcp.md`         | Compute Engine, Cloud Storage, Cloud Functions, BigQuery   |
+| Multi-Cloud       | `references/multi-cloud.md` | Abstraction layers, portability, vendor lock-in mitigation |
+| Cost Optimization | `references/cost.md`        | Reserved instances, spot, right-sizing, FinOps practices   |
 
 ## Rules
 

@@ -168,19 +168,19 @@ kubectl rollout undo deployment/my-app -n my-namespace
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| Workloads | `references/workloads.md` | Deployments, StatefulSets, DaemonSets, Jobs, CronJobs |
-| Networking | `references/networking.md` | Services, Ingress, NetworkPolicies, DNS |
-| Configuration | `references/configuration.md` | ConfigMaps, Secrets, environment variables |
-| Storage | `references/storage.md` | PV, PVC, StorageClasses, CSI drivers |
-| Helm Charts | `references/helm-charts.md` | Chart structure, values, templates, hooks, testing, repositories |
-| Troubleshooting | `references/troubleshooting.md` | `kubectl debug`, logs, events, common issues |
-| Custom Operators | `references/custom-operators.md` | CRD, Operator SDK, controller-runtime, reconciliation |
-| Service Mesh | `references/service-mesh.md` | Istio, Linkerd, traffic management, mTLS, canary |
-| GitOps | `references/gitops.md` | ArgoCD, Flux, progressive delivery, sealed secrets |
-| Cost Optimization | `references/cost-optimization.md` | VPA, HPA tuning, spot instances, quotas, right-sizing |
-| Multi-Cluster | `references/multi-cluster.md` | Cluster API, federation, cross-cluster networking, DR |
+| Topic             | Reference                         | Load When                                                        |
+| ----------------- | --------------------------------- | ---------------------------------------------------------------- |
+| Workloads         | `references/workloads.md`         | Deployments, StatefulSets, DaemonSets, Jobs, CronJobs            |
+| Networking        | `references/networking.md`        | Services, Ingress, NetworkPolicies, DNS                          |
+| Configuration     | `references/configuration.md`     | ConfigMaps, Secrets, environment variables                       |
+| Storage           | `references/storage.md`           | PV, PVC, StorageClasses, CSI drivers                             |
+| Helm Charts       | `references/helm-charts.md`       | Chart structure, values, templates, hooks, testing, repositories |
+| Troubleshooting   | `references/troubleshooting.md`   | `kubectl debug`, logs, events, common issues                     |
+| Custom Operators  | `references/custom-operators.md`  | CRD, Operator SDK, controller-runtime, reconciliation            |
+| Service Mesh      | `references/service-mesh.md`      | Istio, Linkerd, traffic management, mTLS, canary                 |
+| GitOps            | `references/gitops.md`            | ArgoCD, Flux, progressive delivery, sealed secrets               |
+| Cost Optimization | `references/cost-optimization.md` | VPA, HPA tuning, spot instances, quotas, right-sizing            |
+| Multi-Cluster     | `references/multi-cluster.md`     | Cluster API, federation, cross-cluster networking, DR            |
 
 ## Rules
 

@@ -3,6 +3,7 @@
 ## AWS Provider
 
 **Basic Configuration**
+
 ```hcl
 terraform {
   required_providers {
@@ -27,6 +28,7 @@ provider "aws" {
 ```
 
 **Multiple AWS Accounts/Regions**
+
 ```hcl
 provider "aws" {
   alias  = "primary"
@@ -60,6 +62,7 @@ resource "aws_vpc" "secondary" {
 ```
 
 **AWS Authentication Methods**
+
 ```hcl
 # Method 1: Short-lived credentials from the environment (recommended for CI/CD)
 # Prefer OIDC federation (for example GitHub Actions -> IAM role) so that no
@@ -92,6 +95,7 @@ provider "aws" {
 ```
 
 **AWS Provider Features**
+
 ```hcl
 provider "aws" {
   region = "us-east-1"
@@ -127,6 +131,7 @@ provider "aws" {
 ## Azure Provider (azurerm)
 
 **Basic Configuration**
+
 ```hcl
 terraform {
   required_providers {
@@ -162,6 +167,7 @@ provider "azurerm" {
 ```
 
 **Multiple Azure Subscriptions**
+
 ```hcl
 provider "azurerm" {
   alias           = "production"
@@ -187,6 +193,7 @@ resource "azurerm_resource_group" "prod" {
 ```
 
 **Azure Authentication Methods**
+
 ```hcl
 # Method 1: OIDC / workload identity federation (recommended for CI/CD)
 # No stored secret; the pipeline supplies the token.
@@ -243,6 +250,7 @@ provider "azurerm" {
 ## GCP Provider
 
 **Basic Configuration**
+
 ```hcl
 terraform {
   required_providers {
@@ -266,6 +274,7 @@ provider "google" {
 ```
 
 **Multiple GCP Projects**
+
 ```hcl
 provider "google" {
   alias   = "production"
@@ -286,6 +295,7 @@ resource "google_compute_network" "prod" {
 ```
 
 **GCP Authentication Methods**
+
 ```hcl
 # Method 1: Service Account Key (avoid; long-lived key material)
 # Keep the key file outside the repository and pass its path via the
@@ -320,6 +330,7 @@ provider "google" {
 ```
 
 **GCP Beta Resources**
+
 ```hcl
 terraform {
   required_providers {
@@ -351,6 +362,7 @@ resource "google_compute_security_policy" "policy" {
 ## STACKIT Provider
 
 **Basic Configuration**
+
 ```hcl
 terraform {
   required_providers {
@@ -413,6 +425,7 @@ every run. Reading a token from a data source (for example
 `aws_eks_cluster_auth`) stores it in state.
 
 **With AWS EKS**
+
 ```hcl
 data "aws_eks_cluster" "cluster" {
   name = module.eks.cluster_name
@@ -431,6 +444,7 @@ provider "kubernetes" {
 ```
 
 **With GKE**
+
 ```hcl
 data "google_client_config" "default" {}
 

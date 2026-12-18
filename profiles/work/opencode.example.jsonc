@@ -8,14 +8,14 @@
   "default_agent": "resolver",
   "permissions": [
     { "action": "skill", "resource": "*", "effect": "allow" },
-    { "action": "skill", "resource": "experimental-*", "effect": "deny" }
+    { "action": "skill", "resource": "experimental-*", "effect": "deny" },
   ],
   "policies": [
-    { "action": "provider.use", "resource": "opencode", "effect": "deny" }
+    { "action": "provider.use", "resource": "opencode", "effect": "deny" },
   ],
   "agents": {
     "title": {
-      "model": "google-vertex/gemini-4-neon"
-    }
-  }
+      "model": "google-vertex/gemini-4-neon",
+    },
+  },
 }

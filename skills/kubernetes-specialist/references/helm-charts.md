@@ -78,7 +78,7 @@ replicaCount: 3
 image:
   repository: myregistry.io/myapp
   pullPolicy: IfNotPresent
-  tag: ""  # Overrides the image tag (default is .Chart.AppVersion)
+  tag: "" # Overrides the image tag (default is .Chart.AppVersion)
 
 imagePullSecrets:
   - name: registry-credentials
@@ -106,7 +106,7 @@ securityContext:
   allowPrivilegeEscalation: false
   capabilities:
     drop:
-    - ALL
+      - ALL
   readOnlyRootFilesystem: true
 
 service:
@@ -197,7 +197,7 @@ postgresql:
   enabled: true
   auth:
     username: myapp
-    password: ""  # Set via --set or separate secret
+    password: "" # Set via --set or separate secret
     database: myapp
   primary:
     persistence:
@@ -752,7 +752,7 @@ name: Release Charts
 on:
   push:
     branches: [main]
-    paths: ['charts/**']
+    paths: ["charts/**"]
 jobs:
   release:
     runs-on: ubuntu-latest

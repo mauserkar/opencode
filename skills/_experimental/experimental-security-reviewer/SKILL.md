@@ -32,14 +32,14 @@ Perform security code reviews, SAST/dependency/secrets audits, infrastructure se
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| SAST Tools | `references/sast-tools.md` | Running automated static scans |
-| Vulnerability Patterns | `references/vulnerability-patterns.md` | SQL injection, XSS, authz, manual code review |
-| Secret Scanning | `references/secret-scanning.md` | Detecting and remediating hardcoded credentials |
-| Penetration Testing | `references/penetration-testing.md` | Authorized active testing and reconnaissance |
+| Topic                   | Reference                               | Load When                                         |
+| ----------------------- | --------------------------------------- | ------------------------------------------------- |
+| SAST Tools              | `references/sast-tools.md`              | Running automated static scans                    |
+| Vulnerability Patterns  | `references/vulnerability-patterns.md`  | SQL injection, XSS, authz, manual code review     |
+| Secret Scanning         | `references/secret-scanning.md`         | Detecting and remediating hardcoded credentials   |
+| Penetration Testing     | `references/penetration-testing.md`     | Authorized active testing and reconnaissance      |
 | Infrastructure Security | `references/infrastructure-security.md` | DevSecOps, containers, cloud security, compliance |
-| Report Template | `references/report-template.md` | Formatting the security audit report |
+| Report Template         | `references/report-template.md`         | Formatting the security audit report              |
 
 ## Rules
 

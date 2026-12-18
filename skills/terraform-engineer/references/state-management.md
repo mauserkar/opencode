@@ -3,6 +3,7 @@
 ## Remote Backend - S3 (AWS)
 
 **Backend Configuration**
+
 ```hcl
 # backend.tf
 terraform {
@@ -24,6 +25,7 @@ set `use_lockfile = true`, run `terraform init -reconfigure`, then remove
 history; it is configured on the bucket, not in the backend block.
 
 **S3 Bucket Setup**
+
 ```hcl
 # State bucket with versioning and encryption
 resource "aws_s3_bucket" "terraform_state" {
@@ -84,6 +86,7 @@ terraform {
 ```
 
 **Azure Storage Setup**
+
 ```hcl
 resource "azurerm_resource_group" "terraform_state" {
   name     = "terraform-state-rg"
@@ -158,6 +161,7 @@ terraform {
 ## Workspaces
 
 **Using Workspaces**
+
 ```bash
 # List workspaces
 terraform workspace list
@@ -176,6 +180,7 @@ terraform workspace delete dev
 ```
 
 **Workspace-Aware Configuration**
+
 ```hcl
 locals {
   environment = terraform.workspace
@@ -219,6 +224,7 @@ resource "aws_instance" "app" {
 ## Partial Backend Configuration
 
 **Backend template**
+
 ```hcl
 # backend.tf
 terraform {
@@ -229,6 +235,7 @@ terraform {
 ```
 
 **Environment-specific backend configs**
+
 ```hcl
 # config/backend-prod.hcl
 bucket       = "terraform-state-prod"
@@ -250,6 +257,7 @@ Prefer declarative blocks over state-mutating CLI commands: they are reviewed in
 in HCP Terraform runs.
 
 **Import Existing Resources (`import` block, Terraform 1.5+)**
+
 ```hcl
 import {
   to = aws_vpc.main
@@ -273,6 +281,7 @@ block after the apply that imports the resource. To discover many existing
 resources at once, use `terraform query` with `list` blocks (Terraform 1.14+).
 
 **Rename or Move Resources (`moved` block, Terraform 1.1+)**
+
 ```hcl
 moved {
   from = aws_instance.old
@@ -281,6 +290,7 @@ moved {
 ```
 
 **Stop Managing a Resource Without Destroying It (`removed` block, Terraform 1.7+)**
+
 ```hcl
 removed {
   from = aws_instance.example
@@ -292,6 +302,7 @@ removed {
 ```
 
 **Inspect State (read-only)**
+
 ```bash
 terraform state list
 terraform state show aws_vpc.main
@@ -302,6 +313,7 @@ terraform state show aws_vpc.main
 Only when no declarative block can express the change, for example repairing
 corrupt state. Back up first and never print the output; state contains secrets
 in plaintext.
+
 ```bash
 terraform state pull > terraform.tfstate.backup   # keep out of version control
 terraform state mv aws_instance.old aws_instance.new
@@ -310,6 +322,7 @@ terraform state push terraform.tfstate            # overwrites remote state
 ```
 
 **State Migration**
+
 ```bash
 # Migrate from local to remote backend, or between backends
 terraform init -migrate-state
@@ -324,6 +337,7 @@ terraform init -backend-config=new-backend.hcl -migrate-state
 ## State Locking
 
 **Manual Lock Management (requires explicit user approval)**
+
 ```bash
 # Only after confirming that no other run holds the lock
 terraform force-unlock LOCK_ID
@@ -340,6 +354,7 @@ with `-lock=false` in production; a stuck lock should be investigated, not skipp
 ## State File Security
 
 **Encryption at Rest**
+
 ```hcl
 # S3 bucket encryption
 resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
@@ -356,6 +371,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "state" {
 ```
 
 **Access Control**
+
 ```hcl
 # S3 bucket policy - restrict access
 resource "aws_s3_bucket_policy" "terraform_state" {

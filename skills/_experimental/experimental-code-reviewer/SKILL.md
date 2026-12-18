@@ -67,14 +67,14 @@ Load detailed guidance based on context:
 
 <!-- Spec Compliance and Receiving Feedback rows adapted from obra/superpowers by Jesse Vincent (@obra), MIT License -->
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| Review Checklist | `references/review-checklist.md` | Starting a review, categories |
-| Common Issues | `references/common-issues.md` | N+1 queries, magic numbers, patterns |
-| Feedback Examples | `references/feedback-examples.md` | Writing constructive, specific feedback |
-| Report Template | `references/report-template.md` | Structuring the final review report |
-| Spec Compliance | `references/spec-compliance-review.md` | Verifying implementation against specs |
-| Receiving Feedback | `references/receiving-feedback.md` | Responding to review comments, handling feedback |
+| Topic              | Reference                              | Load When                                        |
+| ------------------ | -------------------------------------- | ------------------------------------------------ |
+| Review Checklist   | `references/review-checklist.md`       | Starting a review, categories                    |
+| Common Issues      | `references/common-issues.md`          | N+1 queries, magic numbers, patterns             |
+| Feedback Examples  | `references/feedback-examples.md`      | Writing constructive, specific feedback          |
+| Report Template    | `references/report-template.md`        | Structuring the final review report              |
+| Spec Compliance    | `references/spec-compliance-review.md` | Verifying implementation against specs           |
+| Receiving Feedback | `references/receiving-feedback.md`     | Responding to review comments, handling feedback |
 
 ## Rules
 
@@ -100,6 +100,7 @@ Load detailed guidance based on context:
 ## Output
 
 Code review report containing:
+
 1. **Summary** — One-sentence intent recap and overall assessment.
 2. **Critical issues** — Must fix before merge (bugs, security flaws, data loss).
 3. **Major issues** — Should fix (performance, design, maintainability, missing tests).

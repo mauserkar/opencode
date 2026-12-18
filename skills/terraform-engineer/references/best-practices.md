@@ -3,6 +3,7 @@
 ## DRY Principles
 
 **Use Modules for Reusability**
+
 ```hcl
 # Bad - Repeated code
 resource "aws_vpc" "app1" {
@@ -36,6 +37,7 @@ module "vpc_app2" {
 ```
 
 **Use Locals for Repeated Values**
+
 ```hcl
 locals {
   common_tags = {
@@ -61,6 +63,7 @@ resource "aws_vpc" "main" {
 ```
 
 **Use Data Sources Instead of Hardcoding**
+
 ```hcl
 # Bad - Hardcoded AMI
 resource "aws_instance" "web" {
@@ -91,6 +94,7 @@ resource "aws_instance" "web" {
 ```
 
 **Use for_each for Multiple Similar Resources**
+
 ```hcl
 # Bad - Duplicated resources
 resource "aws_subnet" "private_1" {
@@ -133,6 +137,7 @@ resource "aws_subnet" "private" {
 ## Naming Conventions
 
 **Resource Naming**
+
 ```hcl
 # Pattern: {resource_type}_{descriptive_name}
 
@@ -151,6 +156,7 @@ resource "aws_vpc" "this" {}      # Use in modules only
 ```
 
 **AWS Resource Name Tags**
+
 ```hcl
 locals {
   # Pattern: {project}-{environment}-{resource}-{identifier}
@@ -188,6 +194,7 @@ resource "aws_security_group" "web" {
 ```
 
 **Variable Naming**
+
 ```hcl
 # Use snake_case for all names
 variable "instance_type" {} # Good
@@ -208,6 +215,7 @@ variable "private_subnets" {}    # Good
 ```
 
 **File Naming**
+
 ```
 # Standard structure
 terraform.tf      # Terraform and provider version requirements
@@ -228,6 +236,7 @@ route_tables.tf
 ## Security Best Practices
 
 **Secret Management**
+
 ```hcl
 # Bad - Secrets in plain text
 variable "db_password" {
@@ -275,6 +284,7 @@ resource "aws_secretsmanager_secret_version" "db" {
 ```
 
 **Encryption at Rest**
+
 ```hcl
 # S3 bucket with encryption
 resource "aws_s3_bucket" "data" {
@@ -309,6 +319,7 @@ resource "aws_db_instance" "main" {
 ```
 
 **Least Privilege IAM**
+
 ```hcl
 # Bad - Overly permissive
 data "aws_iam_policy_document" "bad" {
@@ -345,6 +356,7 @@ data "aws_iam_policy_document" "good" {
 ```
 
 **Network Security**
+
 ```hcl
 # Manage rules as standalone resources: inline ingress/egress blocks conflict with
 # them and make rule-level changes recreate or clobber each other
@@ -385,6 +397,7 @@ resource "aws_vpc_security_group_egress_rule" "web_all" {
 ## Resource Tagging
 
 **Consistent Tagging Strategy**
+
 ```hcl
 locals {
   # Required tags for all resources
@@ -431,6 +444,7 @@ resource "aws_instance" "app" {
 ## Cost Optimization
 
 **Cost-Aware Resource Sizing**
+
 ```hcl
 variable "environment" {
   type = string
@@ -464,6 +478,7 @@ resource "aws_db_instance" "main" {
 ```
 
 **Lifecycle Management**
+
 ```hcl
 resource "aws_instance" "app" {
   ami           = data.aws_ami.amazon_linux.id
@@ -504,6 +519,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "data" {
 ## Code Organization
 
 **Directory Structure**
+
 ```
 terraform/
 ├── environments/
@@ -525,6 +541,7 @@ terraform/
 ```
 
 **Module Best Practices**
+
 ```hcl
 # Keep modules small and focused
 # modules/vpc/main.tf - Does ONE thing well

@@ -153,12 +153,14 @@ Every alert must link to a runbook with clear remediation steps.
 ## Alert: ErrorBudgetBurnRateFast
 
 ### Description
+
 The service is consuming error budget faster than sustainable rate.
 At current rate, the 30-day error budget will be exhausted within 2 days.
 
 ### Severity: Critical
 
 ### Impact
+
 - Users experiencing elevated error rates
 - Risk of SLO violation and feature freeze
 - Potential customer impact
@@ -166,16 +168,19 @@ At current rate, the 30-day error budget will be exhausted within 2 days.
 ### Triage Steps
 
 1. **Check current error rate**
+
    ```promql
    rate(http_requests_total{status=~"5..", service="api"}[5m])
    ```
 
 2. **Identify error types**
+
    ```bash
    kubectl logs -l app=api --tail=100 | grep ERROR
    ```
 
 3. **Check recent deployments**
+
    ```bash
    kubectl rollout history deployment/api
    ```
@@ -188,6 +193,7 @@ At current rate, the 30-day error budget will be exhausted within 2 days.
 ### Remediation
 
 **If caused by recent deployment:**
+
 ```bash
 # Rollback to previous version
 kubectl rollout undo deployment/api
@@ -197,6 +203,7 @@ kubectl rollout status deployment/api
 ```
 
 **If database issue:**
+
 ```bash
 # Check database connections
 kubectl exec -it postgres-0 -- psql -c "SELECT count(*) FROM pg_stat_activity;"
@@ -206,6 +213,7 @@ kubectl exec -it postgres-0 -- psql -c "SELECT * FROM pg_stat_statements ORDER B
 ```
 
 **If traffic spike:**
+
 ```bash
 # Scale up replicas
 kubectl scale deployment/api --replicas=10
@@ -217,6 +225,7 @@ kubectl apply -f rate-limit-config.yaml
 ### Communication
 
 **Slack template:**
+
 ```
 :fire: INCIDENT: Error budget burn rate critical
 
@@ -229,6 +238,7 @@ Incident doc: [link]
 ```
 
 ### Prevention
+
 - Add integration tests for this failure mode
 - Implement circuit breaker for external dependencies
 - Add capacity planning for traffic spikes

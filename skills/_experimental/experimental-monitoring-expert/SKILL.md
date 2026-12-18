@@ -28,43 +28,50 @@ Instrument services with structured logs, Prometheus metrics, and OpenTelemetry 
 #### Structured Logging (Node.js / Pino)
 
 ```js
-import pino from 'pino';
+import pino from "pino";
 
-const logger = pino({ level: 'info' });
+const logger = pino({ level: "info" });
 
 // Structured fields with correlation ID
-logger.info({ requestId: req.id, userId: req.user.id, durationMs: elapsed }, 'order.created');
+logger.info(
+  { requestId: req.id, userId: req.user.id, durationMs: elapsed },
+  "order.created",
+);
 ```
 
 #### Prometheus Metrics (Node.js)
 
 ```js
-import { Counter, Histogram, register } from 'prom-client';
+import { Counter, Histogram, register } from "prom-client";
 
 const httpRequests = new Counter({
-  name: 'http_requests_total',
-  help: 'Total HTTP requests',
-  labelNames: ['method', 'route', 'status'],
+  name: "http_requests_total",
+  help: "Total HTTP requests",
+  labelNames: ["method", "route", "status"],
 });
 
 const httpDuration = new Histogram({
-  name: 'http_request_duration_seconds',
-  help: 'HTTP request latency',
-  labelNames: ['method', 'route'],
+  name: "http_request_duration_seconds",
+  help: "HTTP request latency",
+  labelNames: ["method", "route"],
   buckets: [0.05, 0.1, 0.3, 0.5, 1, 2, 5],
 });
 
 app.use((req, res, next) => {
   const end = httpDuration.startTimer({ method: req.method, route: req.path });
-  res.on('finish', () => {
-    httpRequests.inc({ method: req.method, route: req.path, status: res.statusCode });
+  res.on("finish", () => {
+    httpRequests.inc({
+      method: req.method,
+      route: req.path,
+      status: res.statusCode,
+    });
     end();
   });
   next();
 });
 
-app.get('/metrics', async (req, res) => {
-  res.set('Content-Type', register.contentType);
+app.get("/metrics", async (req, res) => {
+  res.set("Content-Type", register.contentType);
   res.end(await register.metrics());
 });
 ```
@@ -72,19 +79,19 @@ app.get('/metrics', async (req, res) => {
 #### OpenTelemetry Tracing (Node.js)
 
 ```js
-import { NodeSDK } from '@opentelemetry/sdk-node';
-import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
-import { SpanStatusCode, trace } from '@opentelemetry/api';
+import { NodeSDK } from "@opentelemetry/sdk-node";
+import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
+import { SpanStatusCode, trace } from "@opentelemetry/api";
 
 const sdk = new NodeSDK({
-  traceExporter: new OTLPTraceExporter({ url: 'http://jaeger:4318/v1/traces' }),
+  traceExporter: new OTLPTraceExporter({ url: "http://jaeger:4318/v1/traces" }),
 });
 sdk.start();
 
-const tracer = trace.getTracer('order-service');
+const tracer = trace.getTracer("order-service");
 async function processOrder(orderId) {
-  const span = tracer.startSpan('order.process');
-  span.setAttribute('order.id', orderId);
+  const span = tracer.startSpan("order.process");
+  span.setAttribute("order.id", orderId);
   try {
     const result = await db.saveOrder(orderId);
     span.setStatus({ code: SpanStatusCode.OK });
@@ -119,24 +126,24 @@ groups:
 #### k6 Load Test
 
 ```js
-import http from 'k6/http';
-import { check, sleep } from 'k6';
+import http from "k6/http";
+import { check, sleep } from "k6";
 
 export const options = {
   stages: [
-    { duration: '1m', target: 50 },
-    { duration: '5m', target: 50 },
-    { duration: '1m', target: 0 },
+    { duration: "1m", target: 50 },
+    { duration: "5m", target: 50 },
+    { duration: "1m", target: 0 },
   ],
   thresholds: {
-    http_req_duration: ['p(95)<500'],
-    http_req_failed: ['rate<0.01'],
+    http_req_duration: ["p(95)<500"],
+    http_req_failed: ["rate<0.01"],
   },
 };
 
 export default function () {
-  const res = http.get('https://api.example.com/orders');
-  check(res, { 'status is 200': (r) => r.status === 200 });
+  const res = http.get("https://api.example.com/orders");
+  check(res, { "status is 200": (r) => r.status === 200 });
   sleep(1);
 }
 ```
@@ -145,16 +152,16 @@ export default function () {
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| Logging | `references/structured-logging.md` | Pino, JSON logging |
-| Metrics | `references/prometheus-metrics.md` | Counter, Histogram, Gauge |
-| Tracing | `references/opentelemetry.md` | OpenTelemetry, spans |
-| Alerting | `references/alerting-rules.md` | Prometheus alerts |
-| Dashboards | `references/dashboards.md` | RED/USE method, Grafana |
-| Performance Testing | `references/performance-testing.md` | Load testing, k6, Artillery, benchmarks |
-| Profiling | `references/application-profiling.md` | CPU/memory profiling, bottlenecks |
-| Capacity Planning | `references/capacity-planning.md` | Scaling, forecasting, budgets |
+| Topic               | Reference                             | Load When                               |
+| ------------------- | ------------------------------------- | --------------------------------------- |
+| Logging             | `references/structured-logging.md`    | Pino, JSON logging                      |
+| Metrics             | `references/prometheus-metrics.md`    | Counter, Histogram, Gauge               |
+| Tracing             | `references/opentelemetry.md`         | OpenTelemetry, spans                    |
+| Alerting            | `references/alerting-rules.md`        | Prometheus alerts                       |
+| Dashboards          | `references/dashboards.md`            | RED/USE method, Grafana                 |
+| Performance Testing | `references/performance-testing.md`   | Load testing, k6, Artillery, benchmarks |
+| Profiling           | `references/application-profiling.md` | CPU/memory profiling, bottlenecks       |
+| Capacity Planning   | `references/capacity-planning.md`     | Scaling, forecasting, budgets           |
 
 ## Rules
 

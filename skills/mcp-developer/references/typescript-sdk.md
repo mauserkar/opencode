@@ -31,7 +31,7 @@ const server = new Server(
       tools: {},
       prompts: {},
     },
-  }
+  },
 );
 
 // Handle tools/list request
@@ -251,13 +251,15 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     if (!request.params.arguments?.location) {
       throw new McpError(
         ErrorCode.InvalidParams,
-        "location parameter is required"
+        "location parameter is required",
       );
     }
 
-    const result = await executeTool(request.params.name, request.params.arguments);
+    const result = await executeTool(
+      request.params.name,
+      request.params.arguments,
+    );
     return { content: [{ type: "text", text: result }] };
-
   } catch (error) {
     if (error instanceof McpError) {
       throw error; // Re-throw MCP errors
@@ -266,7 +268,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     // Wrap other errors
     throw new McpError(
       ErrorCode.InternalError,
-      `Tool execution failed: ${error.message}`
+      `Tool execution failed: ${error.message}`,
     );
   }
 });
@@ -285,7 +287,7 @@ const client = new Client(
   },
   {
     capabilities: {},
-  }
+  },
 );
 
 // Connect to server
@@ -299,7 +301,7 @@ await client.connect(transport);
 // List available tools
 const toolsResponse = await client.request(
   { method: "tools/list" },
-  ListToolsResultSchema
+  ListToolsResultSchema,
 );
 
 console.log("Available tools:", toolsResponse.tools);
@@ -313,7 +315,7 @@ const result = await client.request(
       arguments: { location: "San Francisco" },
     },
   },
-  CallToolResultSchema
+  CallToolResultSchema,
 );
 
 console.log("Result:", result.content);

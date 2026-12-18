@@ -21,6 +21,7 @@ terraform-aws-vpc/
 ## Basic Module Pattern
 
 **main.tf**
+
 ```hcl
 resource "aws_vpc" "this" {
   cidr_block           = var.cidr_block
@@ -53,6 +54,7 @@ resource "aws_subnet" "private" {
 ```
 
 **variables.tf**
+
 ```hcl
 variable "name" {
   description = "Name prefix for all resources"
@@ -103,6 +105,7 @@ variable "enable_dns_support" {
 ```
 
 **outputs.tf**
+
 ```hcl
 output "vpc_id" {
   description = "ID of the VPC"
@@ -126,6 +129,7 @@ output "private_subnet_cidrs" {
 ```
 
 **terraform.tf**
+
 ```hcl
 terraform {
   required_version = ">= 1.14"

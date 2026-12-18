@@ -72,14 +72,14 @@ func runPipeline(ctx context.Context, jobs []Job) error {
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| Official Docs | `https://go.dev/doc/` | Standard library or language behavior for the project's pinned Go version |
-| Concurrency | `references/concurrency.md` | Goroutines, channels, `select`, `sync` primitives |
-| Interfaces | `references/interfaces.md` | Interface design, `io.Reader`/`io.Writer`, composition |
-| Generics | `references/generics.md` | Type parameters, constraints, generic patterns |
-| Testing | `references/testing.md` | Table-driven tests, benchmarks, fuzzing |
-| Project Structure | `references/project-structure.md` | Module layout, `internal/` packages, `go.mod` |
+| Topic             | Reference                         | Load When                                                                 |
+| ----------------- | --------------------------------- | ------------------------------------------------------------------------- |
+| Official Docs     | `https://go.dev/doc/`             | Standard library or language behavior for the project's pinned Go version |
+| Concurrency       | `references/concurrency.md`       | Goroutines, channels, `select`, `sync` primitives                         |
+| Interfaces        | `references/interfaces.md`        | Interface design, `io.Reader`/`io.Writer`, composition                    |
+| Generics          | `references/generics.md`          | Type parameters, constraints, generic patterns                            |
+| Testing           | `references/testing.md`           | Table-driven tests, benchmarks, fuzzing                                   |
+| Project Structure | `references/project-structure.md` | Module layout, `internal/` packages, `go.mod`                             |
 
 ## Rules
 

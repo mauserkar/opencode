@@ -6,7 +6,7 @@
   "default_agent": "resolver",
   "permissions": [
     { "action": "skill", "resource": "*", "effect": "allow" },
-    { "action": "skill", "resource": "experimental-*", "effect": "ask" }
+    { "action": "skill", "resource": "experimental-*", "effect": "ask" },
   ],
   "agents": {
     "title": { "model": "deepseek/deepseek-v4-flash" },
@@ -20,8 +20,8 @@
         { "action": "shell", "resource": "git push *", "effect": "deny" },
         { "action": "shell", "resource": "rm -rf *", "effect": "deny" },
         { "action": "shell", "resource": "rm -fr *", "effect": "deny" },
-        { "action": "shell", "resource": "rm -r -f *", "effect": "deny" }
-      ]
-    }
-  }
+        { "action": "shell", "resource": "rm -r -f *", "effect": "deny" },
+      ],
+    },
+  },
 }

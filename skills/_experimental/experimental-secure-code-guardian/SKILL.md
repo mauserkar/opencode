@@ -32,7 +32,7 @@ Implement defense-in-depth application security controls: password hashing, auth
 #### Password Hashing (`bcrypt`)
 
 ```typescript
-import bcrypt from 'bcrypt';
+import bcrypt from "bcrypt";
 
 const SALT_ROUNDS = 12;
 
@@ -40,7 +40,10 @@ export async function hashPassword(plaintext: string): Promise<string> {
   return bcrypt.hash(plaintext, SALT_ROUNDS);
 }
 
-export async function verifyPassword(plaintext: string, hash: string): Promise<boolean> {
+export async function verifyPassword(
+  plaintext: string,
+  hash: string,
+): Promise<boolean> {
   return bcrypt.compare(plaintext, hash);
 }
 ```
@@ -48,13 +51,13 @@ export async function verifyPassword(plaintext: string, hash: string): Promise<b
 #### Parameterized SQL Query (Node.js / `pg`)
 
 ```typescript
-import { Pool } from 'pg';
+import { Pool } from "pg";
 const pool = new Pool();
 
 export async function getUserByEmail(email: string) {
   const { rows } = await pool.query(
-    'SELECT id, email, role, password_hash FROM users WHERE email = $1',
-    [email]
+    "SELECT id, email, role, password_hash FROM users WHERE email = $1",
+    [email],
   );
   return rows[0] ?? null;
 }
@@ -63,7 +66,7 @@ export async function getUserByEmail(email: string) {
 #### Input Validation with Zod
 
 ```typescript
-import { z } from 'zod';
+import { z } from "zod";
 
 const LoginSchema = z.object({
   email: z.string().email().max(254),
@@ -73,7 +76,7 @@ const LoginSchema = z.object({
 export function validateLoginInput(raw: unknown) {
   const result = LoginSchema.safeParse(raw);
   if (!result.success) {
-    throw new Error('Invalid credentials format');
+    throw new Error("Invalid credentials format");
   }
   return result.data;
 }
@@ -82,17 +85,17 @@ export function validateLoginInput(raw: unknown) {
 #### JWT Verification with Explicit Algorithm Allowlist
 
 ```typescript
-import jwt from 'jsonwebtoken';
+import jwt from "jsonwebtoken";
 
 const JWT_SECRET = process.env.JWT_SECRET!;
 
 export function verifyToken(token: string): jwt.JwtPayload {
   const payload = jwt.verify(token, JWT_SECRET, {
-    algorithms: ['HS256'],
-    issuer: 'your-app',
-    audience: 'your-app',
+    algorithms: ["HS256"],
+    issuer: "your-app",
+    audience: "your-app",
   });
-  if (typeof payload === 'string') throw new Error('Invalid token payload');
+  if (typeof payload === "string") throw new Error("Invalid token payload");
   return payload;
 }
 ```
@@ -100,14 +103,14 @@ export function verifyToken(token: string): jwt.JwtPayload {
 #### Hardened Login Endpoint
 
 ```typescript
-import express from 'express';
-import rateLimit from 'express-rate-limit';
-import helmet from 'helmet';
-import jwt from 'jsonwebtoken';
+import express from "express";
+import rateLimit from "express-rate-limit";
+import helmet from "helmet";
+import jwt from "jsonwebtoken";
 
 const app = express();
 app.use(helmet());
-app.use(express.json({ limit: '10kb' }));
+app.use(express.json({ limit: "10kb" }));
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -116,22 +119,31 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-app.post('/api/login', authLimiter, async (req, res) => {
+app.post("/api/login", authLimiter, async (req, res) => {
   const { email, password } = validateLoginInput(req.body);
   const user = await getUserByEmail(email);
 
   if (!user || !(await verifyPassword(password, user.password_hash))) {
-    return res.status(401).json({ error: 'Invalid credentials' });
+    return res.status(401).json({ error: "Invalid credentials" });
   }
 
   const token = jwt.sign(
     { sub: user.id, role: user.role },
     process.env.JWT_SECRET!,
-    { algorithm: 'HS256', expiresIn: '15m', issuer: 'your-app', audience: 'your-app' }
+    {
+      algorithm: "HS256",
+      expiresIn: "15m",
+      issuer: "your-app",
+      audience: "your-app",
+    },
   );
 
-  res.cookie('token', token, { httpOnly: true, secure: true, sameSite: 'strict' });
-  return res.json({ message: 'Authenticated' });
+  res.cookie("token", token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict",
+  });
+  return res.json({ message: "Authenticated" });
 });
 ```
 
@@ -139,13 +151,13 @@ app.post('/api/login', authLimiter, async (req, res) => {
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| OWASP | `references/owasp-prevention.md` | OWASP Top 10 patterns |
-| Authentication | `references/authentication.md` | Password hashing, JWT, sessions |
+| Topic            | Reference                        | Load When                             |
+| ---------------- | -------------------------------- | ------------------------------------- |
+| OWASP            | `references/owasp-prevention.md` | OWASP Top 10 patterns                 |
+| Authentication   | `references/authentication.md`   | Password hashing, JWT, sessions       |
 | Input Validation | `references/input-validation.md` | Zod, SQL/command injection prevention |
-| XSS/CSRF | `references/xss-csrf.md` | XSS output encoding, CSRF protection |
-| Headers | `references/security-headers.md` | Helmet, CSP, HSTS, rate limiting |
+| XSS/CSRF         | `references/xss-csrf.md`         | XSS output encoding, CSRF protection  |
+| Headers          | `references/security-headers.md` | Helmet, CSP, HSTS, rate limiting      |
 
 ## Rules
 

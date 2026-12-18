@@ -47,16 +47,18 @@ server.tool(
     return {
       content: [{ type: "text", text: JSON.stringify(data) }],
     };
-  }
+  },
 );
 
-server.resource(
-  "config://app",
-  "Application configuration",
-  async (uri) => ({
-    contents: [{ uri: uri.href, text: JSON.stringify(getConfig()), mimeType: "application/json" }],
-  })
-);
+server.resource("config://app", "Application configuration", async (uri) => ({
+  contents: [
+    {
+      uri: uri.href,
+      text: JSON.stringify(getConfig()),
+      mimeType: "application/json",
+    },
+  ],
+}));
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
@@ -95,13 +97,13 @@ if __name__ == "__main__":
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| Protocol | `references/protocol.md` | Message types, lifecycle, JSON-RPC 2.0 |
-| TypeScript SDK | `references/typescript-sdk.md` | Building servers/clients in Node.js |
-| Python SDK | `references/python-sdk.md` | Building servers/clients in Python |
-| Tools | `references/tools.md` | Tool definitions, schemas, execution |
-| Resources | `references/resources.md` | Resource providers, URIs, templates |
+| Topic          | Reference                      | Load When                              |
+| -------------- | ------------------------------ | -------------------------------------- |
+| Protocol       | `references/protocol.md`       | Message types, lifecycle, JSON-RPC 2.0 |
+| TypeScript SDK | `references/typescript-sdk.md` | Building servers/clients in Node.js    |
+| Python SDK     | `references/python-sdk.md`     | Building servers/clients in Python     |
+| Tools          | `references/tools.md`          | Tool definitions, schemas, execution   |
+| Resources      | `references/resources.md`      | Resource providers, URIs, templates    |
 
 ## Rules
 

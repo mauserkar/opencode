@@ -48,7 +48,7 @@ This skill **proposes** the message; it never commits on its own.
    - Header format: `<type>(<scope>): <description>`
    - Description: imperative mood, lowercase, no trailing period, header
      at most 72 characters.
-   - Add a body only when the *why* is not obvious from the diff; separate
+   - Add a body only when the _why_ is not obvious from the diff; separate
      it from the header with a blank line.
    - Add footers when relevant, e.g. `Refs: PROJ-123` (issue key).
    - If the diff mixes unrelated changes, suggest splitting it into several

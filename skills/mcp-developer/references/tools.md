@@ -391,7 +391,10 @@ try {
       isError: true,
     };
   }
-  throw new McpError(ErrorCode.InternalError, `Operation failed: ${error.message}`);
+  throw new McpError(
+    ErrorCode.InternalError,
+    `Operation failed: ${error.message}`,
+  );
 }
 ```
 
@@ -465,12 +468,19 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
 ```typescript
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const startTime = Date.now();
-  console.error(`[${new Date().toISOString()}] Tool call: ${request.params.name}`);
+  console.error(
+    `[${new Date().toISOString()}] Tool call: ${request.params.name}`,
+  );
 
   try {
-    const result = await executeTool(request.params.name, request.params.arguments);
+    const result = await executeTool(
+      request.params.name,
+      request.params.arguments,
+    );
     const duration = Date.now() - startTime;
-    console.error(`[${new Date().toISOString()}] Tool completed in ${duration}ms`);
+    console.error(
+      `[${new Date().toISOString()}] Tool completed in ${duration}ms`,
+    );
     return result;
   } catch (error) {
     console.error(`[${new Date().toISOString()}] Tool failed:`, error);

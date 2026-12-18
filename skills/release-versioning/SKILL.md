@@ -9,6 +9,7 @@ metadata:
 # Skill: release-versioning
 
 Handle repository versioning and release documentation across two workflows:
+
 1. **Changelog & Release Bump** (`commands/changelog.md`) — document changes in `CHANGELOG.md`, compute the SemVer bump, update manifests, and prepare the release commit.
 2. **Version Support & `VERSION` File** (`commands/versioning.md`) — audit/implement version reporting in code (`--version`, `/version`, `__version__`) and maintain the root `VERSION` file.
 

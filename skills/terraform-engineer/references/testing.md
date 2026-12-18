@@ -3,6 +3,7 @@
 ## Terraform Plan Validation
 
 **Basic Plan Workflow**
+
 ```bash
 # Initialize and validate syntax
 terraform init
@@ -20,6 +21,7 @@ terraform apply tfplan
 ```
 
 **Plan with Variable Files**
+
 ```bash
 # Plan with specific tfvars
 terraform plan -var-file="production.tfvars"
@@ -34,6 +36,7 @@ terraform plan \
 ```
 
 **Plan Analysis**
+
 ```bash
 # Resource targeting is for exceptional recovery only; it skips dependency
 # checks and leaves the rest of the configuration unreviewed
@@ -68,6 +71,7 @@ tests/
 ```
 
 **Unit Test (plan mode)**
+
 ```hcl
 # tests/defaults_unit_test.tftest.hcl
 mock_provider "aws" {} # unit tests need no credentials
@@ -135,6 +139,7 @@ run "exposes_vpc_id" {
 ```
 
 **Integration Test (apply mode)**
+
 ```hcl
 # tests/complete_integration_test.tftest.hcl
 run "create_full_stack" {
@@ -166,6 +171,7 @@ when the file finishes. Integration tests create real, billable resources, so ru
 them only with the user's approval and in a sandbox account.
 
 **Run Tests**
+
 ```bash
 terraform test                                       # every file in tests/
 terraform test -filter=tests/defaults_unit_test.tftest.hcl  # one file (repeatable)
@@ -177,6 +183,7 @@ terraform test -junit-xml=results.xml                # CI report
 ## Terratest (Go-based Testing)
 
 **Test Structure**
+
 ```
 tests/
 ├── go.mod
@@ -185,6 +192,7 @@ tests/
 ```
 
 **go.mod**
+
 ```go
 module github.com/example/terraform-modules/tests
 
@@ -197,6 +205,7 @@ require (
 ```
 
 **Basic Terratest**
+
 ```go
 // tests/vpc_test.go
 package test
@@ -245,6 +254,7 @@ call the cloud API from the test with AWS SDK for Go **v2**
 cannot express.
 
 **Run Terratest**
+
 ```bash
 cd tests
 go mod download
@@ -257,6 +267,7 @@ Evaluate policies against the JSON plan so that they see the final configuration
 Rego v1 syntax (`contains`/`if`) is the default in OPA 1.0+.
 
 **policy.rego**
+
 ```rego
 package terraform.analysis
 
@@ -292,6 +303,7 @@ so match resources by configured attributes such as names. Matching on `id` or
 other computed fields silently never fires.
 
 **Run OPA Policy**
+
 ```bash
 terraform plan -out=tfplan
 terraform show -json tfplan > tfplan.json   # contains sensitive values; delete after use
@@ -301,6 +313,7 @@ opa eval -i tfplan.json -d policy.rego "data.terraform.analysis.deny"
 ```
 
 **Conftest (OPA wrapper for CI)**
+
 ```bash
 # Install: https://www.conftest.dev/install/
 conftest test tfplan.json --policy policy.rego --namespace terraform.analysis
@@ -322,12 +335,14 @@ checkov -d . --framework terraform --quiet
 ## TFLint
 
 **Installation and Configuration**
+
 ```bash
 # Install: https://github.com/terraform-linters/tflint#installation
 tflint --init     # downloads the plugins declared in .tflint.hcl
 ```
 
 **.tflint.hcl**
+
 ```hcl
 plugin "terraform" {
   enabled = true
@@ -361,6 +376,7 @@ instance types, deprecated instance generations and similar errors; see
 releases.
 
 **Run TFLint**
+
 ```bash
 # Run linter
 tflint
@@ -378,6 +394,7 @@ tflint --format=json
 ## Pre-commit Hooks
 
 **.pre-commit-config.yaml**
+
 ```yaml
 repos:
   - repo: https://github.com/antonbabenko/pre-commit-terraform
@@ -398,6 +415,7 @@ repos:
 ```
 
 **Setup**
+
 ```bash
 pip install pre-commit
 pre-commit install
@@ -445,7 +463,7 @@ jobs:
           tflint --init
           tflint --recursive
         env:
-          GITHUB_TOKEN: ${{ github.token }}   # avoids plugin download rate limits
+          GITHUB_TOKEN: ${{ github.token }} # avoids plugin download rate limits
 
       - name: Terraform Test (plan-mode unit tests)
         run: |

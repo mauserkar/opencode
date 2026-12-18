@@ -134,14 +134,14 @@ CurrentUser = Annotated[str, Depends(get_current_user)]
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| Pydantic V2 | `references/pydantic-v2.md` | Creating schemas, validation, `model_config` |
-| SQLAlchemy | `references/async-sqlalchemy.md` | Async database, models, CRUD operations |
-| Endpoints | `references/endpoints-routing.md` | `APIRouter`, dependencies, routing |
-| Authentication | `references/authentication.md` | JWT, OAuth2, `get_current_user` |
-| Testing | `references/testing-async.md` | `pytest-asyncio`, `httpx`, fixtures |
-| Django Migration | `references/migration-from-django.md` | Migrating from Django/DRF to FastAPI |
+| Topic            | Reference                             | Load When                                    |
+| ---------------- | ------------------------------------- | -------------------------------------------- |
+| Pydantic V2      | `references/pydantic-v2.md`           | Creating schemas, validation, `model_config` |
+| SQLAlchemy       | `references/async-sqlalchemy.md`      | Async database, models, CRUD operations      |
+| Endpoints        | `references/endpoints-routing.md`     | `APIRouter`, dependencies, routing           |
+| Authentication   | `references/authentication.md`        | JWT, OAuth2, `get_current_user`              |
+| Testing          | `references/testing-async.md`         | `pytest-asyncio`, `httpx`, fixtures          |
+| Django Migration | `references/migration-from-django.md` | Migrating from Django/DRF to FastAPI         |
 
 ## Rules
 

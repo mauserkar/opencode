@@ -61,9 +61,7 @@
     "tester": {
       "mode": "subagent",
       "description": "Writes and runs tests.",
-      "permissions": [
-        { "action": "subagent", "resource": "*", "effect": "deny" }
-      ]
+      "permissions": [{ "action": "subagent", "resource": "*", "effect": "deny" }]
     },
 
     "resolver": {

@@ -37,6 +37,7 @@ Design, validate, test, and manage modular infrastructure as code with Terraform
 #### Minimal Validated Module
 
 **`main.tf`**
+
 ```hcl
 resource "aws_s3_bucket" "this" {
   bucket = var.bucket_name
@@ -45,6 +46,7 @@ resource "aws_s3_bucket" "this" {
 ```
 
 **`variables.tf`**
+
 ```hcl
 variable "bucket_name" {
   description = "Name of the S3 bucket"
@@ -64,6 +66,7 @@ variable "tags" {
 ```
 
 **`outputs.tf`**
+
 ```hcl
 output "bucket_id" {
   description = "ID of the created S3 bucket"
@@ -129,13 +132,13 @@ run "rejects_short_bucket_name" {
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| Modules | `references/module-patterns.md` | Creating modules, inputs/outputs, versioning |
-| State | `references/state-management.md` | Remote backends (AWS/Azure/GCP/STACKIT), locking, workspaces, migrations |
-| Providers | `references/providers.md` | AWS/Azure/GCP/STACKIT configuration, authentication |
-| Testing | `references/testing.md` | `terraform test` and mocks, Terratest, policy as code, Trivy, CI |
-| Best Practices | `references/best-practices.md` | DRY patterns, naming, security, cost tracking |
+| Topic          | Reference                        | Load When                                                                |
+| -------------- | -------------------------------- | ------------------------------------------------------------------------ |
+| Modules        | `references/module-patterns.md`  | Creating modules, inputs/outputs, versioning                             |
+| State          | `references/state-management.md` | Remote backends (AWS/Azure/GCP/STACKIT), locking, workspaces, migrations |
+| Providers      | `references/providers.md`        | AWS/Azure/GCP/STACKIT configuration, authentication                      |
+| Testing        | `references/testing.md`          | `terraform test` and mocks, Terratest, policy as code, Trivy, CI         |
+| Best Practices | `references/best-practices.md`   | DRY patterns, naming, security, cost tracking                            |
 
 ## Rules
 

@@ -28,17 +28,14 @@ Design and implement fast, ergonomic, cross-platform command-line interfaces wit
 ```js
 #!/usr/bin/env node
 // npm install commander
-const { program } = require('commander');
+const { program } = require("commander");
+
+program.name("mytool").description("Example CLI").version("1.0.0");
 
 program
-  .name('mytool')
-  .description('Example CLI')
-  .version('1.0.0');
-
-program
-  .command('greet <name>')
-  .description('Greet a user')
-  .option('-l, --loud', 'uppercase the greeting')
+  .command("greet <name>")
+  .description("Greet a user")
+  .option("-l, --loud", "uppercase the greeting")
   .action((name, opts) => {
     const msg = `Hello, ${name}!`;
     console.log(opts.loud ? msg.toUpperCase() : msg);
@@ -53,13 +50,13 @@ For Python (`click`/`typer`) and Go (`cobra`) quick-start examples, see `referen
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
+| Topic           | Reference                       | Load When                                |
+| --------------- | ------------------------------- | ---------------------------------------- |
 | Design Patterns | `references/design-patterns.md` | Subcommands, flags, config, architecture |
-| Node.js CLIs | `references/node-cli.md` | commander, yargs, inquirer, chalk |
-| Python CLIs | `references/python-cli.md` | click, typer, argparse, rich |
-| Go CLIs | `references/go-cli.md` | cobra, viper, bubbletea |
-| UX Patterns | `references/ux-patterns.md` | Progress bars, colors, help text |
+| Node.js CLIs    | `references/node-cli.md`        | commander, yargs, inquirer, chalk        |
+| Python CLIs     | `references/python-cli.md`      | click, typer, argparse, rich             |
+| Go CLIs         | `references/go-cli.md`          | cobra, viper, bubbletea                  |
+| UX Patterns     | `references/ux-patterns.md`     | Progress bars, colors, help text         |
 
 ## Rules
 

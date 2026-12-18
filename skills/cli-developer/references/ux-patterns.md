@@ -79,9 +79,8 @@ Examples:
 
 ```javascript
 // Detect non-TTY output (piped to file, etc.)
-const noColor = !process.stdout.isTTY ||
-                process.env.NO_COLOR ||
-                process.env.CI === 'true';
+const noColor =
+  !process.stdout.isTTY || process.env.NO_COLOR || process.env.CI === "true";
 
 if (noColor) {
   // Disable colors

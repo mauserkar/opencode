@@ -7,6 +7,7 @@ Comprehensive guide for multi-cloud strategies, abstraction layers, portability 
 ### When to Use Multi-Cloud
 
 **Valid Use Cases**
+
 - Regulatory compliance requiring data residency in specific regions
 - Best-of-breed service selection (BigQuery for analytics, AWS for ML)
 - Acquisition integration (different clouds in merged organizations)
@@ -14,6 +15,7 @@ Comprehensive guide for multi-cloud strategies, abstraction layers, portability 
 - Negotiating leverage with cloud vendors
 
 **Poor Reasons for Multi-Cloud**
+
 - "Avoiding vendor lock-in" without specific exit scenario
 - Assuming portability is free (it has significant costs)
 - Political decisions without technical justification
@@ -22,6 +24,7 @@ Comprehensive guide for multi-cloud strategies, abstraction layers, portability 
 ### Multi-Cloud Patterns
 
 **Active-Active**
+
 ```
 Users -> Global Load Balancer
               |
@@ -31,11 +34,13 @@ Users -> Global Load Balancer
     |                   |
     +----> Data Sync <--+
 ```
+
 - Highest complexity and cost
 - Best for global latency optimization
 - Requires robust data synchronization
 
 **Active-Passive (DR)**
+
 ```
 Users -> Primary (AWS)
               |
@@ -43,16 +48,19 @@ Users -> Primary (AWS)
               |
          Secondary (Azure)
 ```
+
 - Lower complexity than active-active
 - Cloud provider becomes failure domain
 - Cold or warm standby in secondary cloud
 
 **Segmented by Workload**
+
 ```
 Analytics -> GCP (BigQuery)
 Core App  -> AWS (ECS, RDS)
 Office    -> Azure (M365 integration)
 ```
+
 - Each workload on best-fit cloud
 - No cross-cloud data synchronization
 - Simplest multi-cloud pattern
@@ -62,6 +70,7 @@ Office    -> Azure (M365 integration)
 ### Infrastructure Abstraction
 
 **Terraform (Recommended)**
+
 ```hcl
 # Provider-agnostic module structure
 module "compute" {
@@ -88,6 +97,7 @@ resource "azurerm_virtual_machine" "main" {
 ```
 
 **Pulumi (Code-First)**
+
 ```typescript
 // Abstract cloud resources with TypeScript
 interface ComputeConfig {
@@ -113,6 +123,7 @@ function createCompute(config: ComputeConfig, provider: "aws" | "gcp") {
 ### Container Orchestration (Kubernetes)
 
 **Portable Kubernetes Deployment**
+
 ```yaml
 # Same manifests work across EKS, AKS, GKE
 apiVersion: apps/v1
@@ -127,28 +138,30 @@ spec:
   template:
     spec:
       containers:
-      - name: web
-        image: myregistry/web:v1
-        resources:
-          requests:
-            memory: "256Mi"
-            cpu: "250m"
-          limits:
-            memory: "512Mi"
-            cpu: "500m"
+        - name: web
+          image: myregistry/web:v1
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
 ```
 
 **Cloud-Specific Considerations**
-| Feature | EKS | AKS | GKE |
-|---------|-----|-----|-----|
-| Load Balancer | ALB/NLB annotations | Azure LB | GCP LB |
-| Storage Class | gp3, io2 | managed-premium | pd-ssd |
-| IAM Integration | IRSA | Workload Identity | Workload Identity |
-| Ingress | AWS ALB Controller | AGIC | GKE Ingress |
+
+| Feature         | EKS                 | AKS               | GKE               |
+| --------------- | ------------------- | ----------------- | ----------------- |
+| Load Balancer   | ALB/NLB annotations | Azure LB          | GCP LB            |
+| Storage Class   | gp3, io2            | managed-premium   | pd-ssd            |
+| IAM Integration | IRSA                | Workload Identity | Workload Identity |
+| Ingress         | AWS ALB Controller  | AGIC              | GKE Ingress       |
 
 ### Application Abstraction
 
 **Database Abstraction**
+
 ```python
 # Use standard protocols (SQL, Redis, S3 API)
 from sqlalchemy import create_engine
@@ -164,6 +177,7 @@ engine = create_engine(DATABASE_URL)
 ```
 
 **Object Storage Abstraction**
+
 ```python
 import boto3
 from botocore.config import Config
@@ -187,6 +201,7 @@ s3_client = boto3.client(
 ### Database Replication
 
 **Cross-Cloud PostgreSQL**
+
 ```
 AWS RDS Primary
       |
@@ -196,6 +211,7 @@ GCP Cloud SQL Replica (read-only)
 ```
 
 Configuration:
+
 ```sql
 -- On primary (AWS RDS)
 CREATE PUBLICATION my_publication FOR ALL TABLES;
@@ -207,6 +223,7 @@ CREATE SUBSCRIPTION my_subscription
 ```
 
 **Conflict Resolution Strategies**
+
 - Last-write-wins (timestamp-based)
 - Application-level conflict resolution
 - CRDT data structures for eventually consistent data
@@ -215,6 +232,7 @@ CREATE SUBSCRIPTION my_subscription
 ### Object Storage Sync
 
 **Rclone for Cross-Cloud Sync**
+
 ```bash
 # Sync S3 to GCS
 rclone sync s3:my-bucket gcs:my-bucket \
@@ -228,6 +246,7 @@ rclone bisync s3:bucket gcs:bucket \
 ```
 
 **Event-Driven Replication**
+
 ```
 S3 Bucket -> S3 Event -> Lambda -> GCS Upload
                               |
@@ -239,19 +258,20 @@ S3 Bucket -> S3 Event -> Lambda -> GCS Upload
 
 ### Lock-In Risk Assessment
 
-| Service Type | Lock-In Risk | Mitigation Strategy |
-|--------------|--------------|---------------------|
-| Compute (VMs) | Low | Standard OS images, IaC |
-| Kubernetes | Low | Portable manifests, avoid proprietary add-ons |
-| Object Storage | Low | S3-compatible API, standard formats |
-| Managed Databases | Medium | Standard SQL, logical backups |
-| Serverless Functions | High | Abstraction layers, containers |
-| Proprietary AI/ML | High | Open-source alternatives, ONNX models |
-| Managed Services | High | Evaluate portability before adoption |
+| Service Type         | Lock-In Risk | Mitigation Strategy                           |
+| -------------------- | ------------ | --------------------------------------------- |
+| Compute (VMs)        | Low          | Standard OS images, IaC                       |
+| Kubernetes           | Low          | Portable manifests, avoid proprietary add-ons |
+| Object Storage       | Low          | S3-compatible API, standard formats           |
+| Managed Databases    | Medium       | Standard SQL, logical backups                 |
+| Serverless Functions | High         | Abstraction layers, containers                |
+| Proprietary AI/ML    | High         | Open-source alternatives, ONNX models         |
+| Managed Services     | High         | Evaluate portability before adoption          |
 
 ### Mitigation Strategies
 
 **1. Use Open Standards**
+
 - SQL databases over proprietary NoSQL
 - Kubernetes over ECS/Cloud Run
 - S3 API for object storage
@@ -259,6 +279,7 @@ S3 Bucket -> S3 Event -> Lambda -> GCS Upload
 - OIDC for authentication
 
 **2. Abstract Proprietary Services**
+
 ```typescript
 // Wrap cloud-specific services
 interface QueueService {
@@ -268,7 +289,10 @@ interface QueueService {
 
 class SQSQueue implements QueueService {
   async send(message: string) {
-    await this.sqsClient.sendMessage({ QueueUrl: this.url, MessageBody: message });
+    await this.sqsClient.sendMessage({
+      QueueUrl: this.url,
+      MessageBody: message,
+    });
   }
 }
 
@@ -281,19 +305,23 @@ class PubSubQueue implements QueueService {
 // Factory pattern for cloud selection
 function createQueue(provider: string): QueueService {
   switch (provider) {
-    case "aws": return new SQSQueue();
-    case "gcp": return new PubSubQueue();
+    case "aws":
+      return new SQSQueue();
+    case "gcp":
+      return new PubSubQueue();
   }
 }
 ```
 
 **3. Maintain Exit Capability**
+
 - Regular data export testing
 - Document cloud-specific dependencies
 - Keep IaC portable across providers
 - Estimate migration effort annually
 
 **4. Containerize Everything**
+
 ```dockerfile
 # Portable container runs anywhere
 FROM node:20-alpine
@@ -310,6 +338,7 @@ CMD ["node", "server.js"]
 ### Cross-Cloud Networking
 
 **VPN Interconnect**
+
 ```
 AWS VPC                          GCP VPC
    |                                |
@@ -321,6 +350,7 @@ AWS VPC                          GCP VPC
 ```
 
 **Dedicated Interconnect (Enterprise)**
+
 ```
 On-Premises Data Center
          |
@@ -340,6 +370,7 @@ AWS VPC    GCP VPC
 ### Service Mesh Across Clouds
 
 **Istio Multi-Cluster**
+
 ```yaml
 # Primary cluster (AWS EKS)
 apiVersion: install.istio.io/v1alpha1
@@ -367,12 +398,14 @@ spec:
 ### Cross-Cloud Cost Visibility
 
 **FinOps Tools**
+
 - CloudHealth by VMware
 - Apptio Cloudability
 - Spot.io (now part of NetApp)
 - Kubecost for Kubernetes
 
 **Unified Tagging Strategy**
+
 ```
 Required Tags (all clouds):
 - environment: prod/staging/dev
@@ -399,6 +432,7 @@ Required Tags (all clouds):
 ### Unified Monitoring Stack
 
 **OpenTelemetry Collector**
+
 ```yaml
 # Collect from all clouds, export to single backend
 receivers:
@@ -434,6 +468,7 @@ service:
 ```
 
 **Grafana for Unified Dashboards**
+
 - AWS CloudWatch data source
 - Azure Monitor data source
 - GCP Cloud Monitoring data source
@@ -444,6 +479,7 @@ service:
 ### Identity Federation
 
 **Cross-Cloud Identity**
+
 ```
 Corporate IdP (Okta/Azure AD)
          |
@@ -458,6 +494,7 @@ Corporate IdP (Okta/Azure AD)
 ### Secrets Management
 
 **HashiCorp Vault (Cloud-Agnostic)**
+
 ```hcl
 # Single secrets management across clouds
 resource "vault_aws_secret_backend_role" "aws_role" {
@@ -477,6 +514,7 @@ resource "vault_gcp_secret_roleset" "gcp_role" {
 ### Network Security
 
 **Zero-Trust Across Clouds**
+
 - mTLS between all services (service mesh)
 - No implicit trust based on network location
 - Identity-based access control

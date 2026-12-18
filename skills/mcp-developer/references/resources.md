@@ -385,7 +385,7 @@ const server = new Server(
         listChanged: true,
       },
     },
-  }
+  },
 );
 
 // Track subscriptions
@@ -426,15 +426,15 @@ const watcher = fs.watch(WATCHED_DIR, async (event, filename) => {
 
 ```typescript
 // Good: Hierarchical and descriptive
-"db://users/schema"
-"db://users/data"
-"api://v1/endpoints/users"
-"file:///config/app.json"
+"db://users/schema";
+"db://users/data";
+"api://v1/endpoints/users";
+"file:///config/app.json";
 
 // Bad: Flat and ambiguous
-"db1"
-"data"
-"config"
+"db1";
+"data";
+"config";
 ```
 
 ### 2. MIME Types
@@ -546,9 +546,15 @@ server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     };
   } catch (error) {
     if (error instanceof NotFoundError) {
-      throw new McpError(ErrorCode.InvalidParams, `Resource not found: ${request.params.uri}`);
+      throw new McpError(
+        ErrorCode.InvalidParams,
+        `Resource not found: ${request.params.uri}`,
+      );
     }
-    throw new McpError(ErrorCode.InternalError, `Failed to read resource: ${error.message}`);
+    throw new McpError(
+      ErrorCode.InternalError,
+      `Failed to read resource: ${error.message}`,
+    );
   }
 });
 ```

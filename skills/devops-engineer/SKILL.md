@@ -87,17 +87,17 @@ curl -f https://myapp.example.com/health
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| GitHub Actions | `references/github-actions.md` | Setting up CI/CD pipelines, GitHub workflows |
-| GitLab CI/CD | `references/gitlab-ci.md` | Setting up GitLab pipelines, `.gitlab-ci.yml`, DAG/`needs`, environments, runners |
-| Docker | `references/docker-patterns.md` | Containerizing applications, writing Dockerfiles |
-| Kubernetes | `references/kubernetes.md` | K8s deployments, services, ingress, pods |
-| Terraform | `references/terraform-iac.md` | Infrastructure as code, AWS/GCP provisioning |
-| Deployment | `references/deployment-strategies.md` | Blue-green, canary, rolling updates, rollback |
-| Platform | `references/platform-engineering.md` | Self-service infra, developer portals, golden paths, Backstage |
-| Release | `references/release-automation.md` | Artifact management, feature flags, multi-platform CI/CD |
-| Incidents | `references/incident-response.md` | Production outages, on-call, MTTR, postmortems, runbooks |
+| Topic          | Reference                             | Load When                                                                         |
+| -------------- | ------------------------------------- | --------------------------------------------------------------------------------- |
+| GitHub Actions | `references/github-actions.md`        | Setting up CI/CD pipelines, GitHub workflows                                      |
+| GitLab CI/CD   | `references/gitlab-ci.md`             | Setting up GitLab pipelines, `.gitlab-ci.yml`, DAG/`needs`, environments, runners |
+| Docker         | `references/docker-patterns.md`       | Containerizing applications, writing Dockerfiles                                  |
+| Kubernetes     | `references/kubernetes.md`            | K8s deployments, services, ingress, pods                                          |
+| Terraform      | `references/terraform-iac.md`         | Infrastructure as code, AWS/GCP provisioning                                      |
+| Deployment     | `references/deployment-strategies.md` | Blue-green, canary, rolling updates, rollback                                     |
+| Platform       | `references/platform-engineering.md`  | Self-service infra, developer portals, golden paths, Backstage                    |
+| Release        | `references/release-automation.md`    | Artifact management, feature flags, multi-platform CI/CD                          |
+| Incidents      | `references/incident-response.md`     | Production outages, on-call, MTTR, postmortems, runbooks                          |
 
 ## Rules
 

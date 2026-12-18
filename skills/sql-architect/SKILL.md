@@ -65,6 +65,7 @@ WHERE o.created_at > NOW() - INTERVAL '30 days';
 ```
 
 Key signals in the plan:
+
 - **Seq Scan on large table** → add or align an index with filter/join columns.
 - **Actual rows far exceeding estimated rows** → refresh statistics (`ANALYZE <table>`).
 - **High shared buffer reads vs. hits** → add a covering index or review memory settings.
@@ -95,12 +96,12 @@ CREATE INDEX idx_order_items_order_qty
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| Query Patterns | `references/query-patterns.md` | `JOIN`s, CTEs, subqueries, recursive queries |
-| Window Functions | `references/window-functions.md` | `ROW_NUMBER`, `RANK`, `LAG`/`LEAD`, analytics |
-| Optimization | `references/optimization.md` | `EXPLAIN` plans, indexes, statistics, tuning |
-| Database Design | `references/database-design.md` | Normalization, keys, constraints, schemas |
+| Topic               | Reference                           | Load When                                     |
+| ------------------- | ----------------------------------- | --------------------------------------------- |
+| Query Patterns      | `references/query-patterns.md`      | `JOIN`s, CTEs, subqueries, recursive queries  |
+| Window Functions    | `references/window-functions.md`    | `ROW_NUMBER`, `RANK`, `LAG`/`LEAD`, analytics |
+| Optimization        | `references/optimization.md`        | `EXPLAIN` plans, indexes, statistics, tuning  |
+| Database Design     | `references/database-design.md`     | Normalization, keys, constraints, schemas     |
 | Dialect Differences | `references/dialect-differences.md` | PostgreSQL vs. MySQL vs. SQL Server specifics |
 
 ## Rules

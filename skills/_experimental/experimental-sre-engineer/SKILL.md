@@ -142,13 +142,13 @@ if __name__ == "__main__":
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| SLO/SLI | `references/slo-sli-management.md` | Defining SLOs, calculating error budgets |
-| Error Budgets | `references/error-budget-policy.md` | Managing budgets, burn rates, release policies |
-| Monitoring | `references/monitoring-alerting.md` | Golden signals, alert design, dashboards |
-| Automation | `references/automation-toil.md` | Toil measurement, automation patterns |
-| Incidents & Chaos | `references/incident-chaos.md` | Incident response, postmortems, chaos engineering |
+| Topic             | Reference                           | Load When                                         |
+| ----------------- | ----------------------------------- | ------------------------------------------------- |
+| SLO/SLI           | `references/slo-sli-management.md`  | Defining SLOs, calculating error budgets          |
+| Error Budgets     | `references/error-budget-policy.md` | Managing budgets, burn rates, release policies    |
+| Monitoring        | `references/monitoring-alerting.md` | Golden signals, alert design, dashboards          |
+| Automation        | `references/automation-toil.md`     | Toil measurement, automation patterns             |
+| Incidents & Chaos | `references/incident-chaos.md`      | Incident response, postmortems, chaos engineering |
 
 ## Rules
 

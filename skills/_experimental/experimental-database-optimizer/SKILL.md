@@ -56,13 +56,13 @@ WHERE  o.status = 'pending'
 
 #### Reading EXPLAIN Output — Key Patterns
 
-| Pattern | Symptom | Typical Remedy |
-| ------- | ------- | -------------- |
-| `Seq Scan` on large table | High row estimate, no filter selectivity | Add B-tree index on filter column |
-| `Nested Loop` with large outer set | Exponential row growth in inner loop | Consider Hash Join; index inner join key |
-| `cost=... rows=1` but actual rows=50000 | Stale statistics | Run `ANALYZE <table>;` |
-| `Buffers: hit=10 read=90000` | Low buffer cache hit rate | Increase `shared_buffers`; add covering index |
-| `Sort Method: external merge` | Sort spilling to disk | Increase `work_mem` for the session |
+| Pattern                                 | Symptom                                  | Typical Remedy                                |
+| --------------------------------------- | ---------------------------------------- | --------------------------------------------- |
+| `Seq Scan` on large table               | High row estimate, no filter selectivity | Add B-tree index on filter column             |
+| `Nested Loop` with large outer set      | Exponential row growth in inner loop     | Consider Hash Join; index inner join key      |
+| `cost=... rows=1` but actual rows=50000 | Stale statistics                         | Run `ANALYZE <table>;`                        |
+| `Buffers: hit=10 read=90000`            | Low buffer cache hit rate                | Increase `shared_buffers`; add covering index |
+| `Sort Method: external merge`           | Sort spilling to disk                    | Increase `work_mem` for the session           |
 
 #### Create a Covering Index
 
@@ -105,13 +105,13 @@ SELECT * FROM orders WHERE status = 'pending' AND created_at > NOW() - INTERVAL 
 
 Load detailed guidance based on context:
 
-| Topic | Reference | Load When |
-| ----- | --------- | --------- |
-| Query Optimization | `references/query-optimization.md` | Analyzing slow queries, execution plans |
-| Index Strategies | `references/index-strategies.md` | Designing indexes, covering indexes |
-| PostgreSQL Tuning | `references/postgresql-tuning.md` | PostgreSQL-specific optimizations |
-| MySQL Tuning | `references/mysql-tuning.md` | MySQL-specific optimizations |
-| Monitoring & Analysis | `references/monitoring-analysis.md` | Performance metrics, diagnostics |
+| Topic                 | Reference                           | Load When                               |
+| --------------------- | ----------------------------------- | --------------------------------------- |
+| Query Optimization    | `references/query-optimization.md`  | Analyzing slow queries, execution plans |
+| Index Strategies      | `references/index-strategies.md`    | Designing indexes, covering indexes     |
+| PostgreSQL Tuning     | `references/postgresql-tuning.md`   | PostgreSQL-specific optimizations       |
+| MySQL Tuning          | `references/mysql-tuning.md`        | MySQL-specific optimizations            |
+| Monitoring & Analysis | `references/monitoring-analysis.md` | Performance metrics, diagnostics        |
 
 ## Rules
 
