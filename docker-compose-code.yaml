@@ -22,6 +22,7 @@ services:
       - password
       - --disable-telemetry
       - --disable-workspace-trust
+      - --disable-getting-started-override
     environment:
       - HOME=/home/agent
       - TZ=UTC
