@@ -6,4 +6,3 @@
 # stage really needs a file from the context.
 **
 !Dockerfile
-!entrypoint.sh

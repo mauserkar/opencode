@@ -1,0 +1,51 @@
+# Code-server (VS Code in the browser) layered on top of docker-compose.yaml;
+# it reuses the project name, network, hardening and shared home/workspace
+# volumes declared there. Load both files:
+#
+#   PROJECT_NAME=$(basename $PWD) docker compose -f docker-compose.yaml -f docker-compose-code.yaml up -d
+#
+# Or include both from a project compose file (see examples/docker-compose-devbox.yaml).
+# Access: http://code-${PROJECT_NAME}.docker.localhost
+
+name: opencode-devbox-${PROJECT_NAME:?PROJECT_NAME is required}
+
+services:
+  code-server:
+    image: codercom/code-server:${CODESERVER_VERSION:-4.151.0}
+    container_name: code-server-${PROJECT_NAME}
+    working_dir: /workspace/${PROJECT_NAME}
+    user: "1000:1000"
+    command:
+      - --bind-addr
+      - 0.0.0.0:8080
+      - --auth
+      - password
+      - --disable-telemetry
+    environment:
+      - HOME=/home/agent
+      - TZ=UTC
+      - PASSWORD=${CODE_SERVER_PASSWORD:-${OPENCODE_SERVER_PASSWORD:-opencode}}
+      - XDG_CONFIG_HOME=/home/agent/.code-server/config
+      - XDG_DATA_HOME=/home/agent/.code-server/share
+    volumes:
+      - opencode-home:/home/agent
+      - opencode-workspace:/workspace
+    tmpfs:
+      - /tmp:size=512m
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 4096
+    mem_limit: 4g
+    cpus: 2.0
+    restart: always
+    # Only necessary for the Traefik gateway
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.services.${PROJECT_NAME}-code.loadbalancer.server.port=8080"
+      - "traefik.http.routers.${PROJECT_NAME}-code.rule=Host(`code-${PROJECT_NAME}.docker.localhost`)"
+      - "traefik.http.routers.${PROJECT_NAME}-code.service=${PROJECT_NAME}-code"
+    networks:
+      - traefik-net
