@@ -21,6 +21,7 @@ services:
       - --auth
       - password
       - --disable-telemetry
+      - --disable-workspace-trust
     environment:
       - HOME=/home/agent
       - TZ=UTC
@@ -30,6 +31,9 @@ services:
     volumes:
       - opencode-home:/home/agent
       - opencode-workspace:/workspace
+      # Same project bind mount as the opencode service so code-server edits
+      # the host repository rather than an empty path in the shared volume.
+      - ${PWD}:/workspace/${PROJECT_NAME}
     tmpfs:
       - /tmp:size=512m
     read_only: true
