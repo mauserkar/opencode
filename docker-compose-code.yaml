@@ -31,8 +31,6 @@ services:
     volumes:
       - opencode-home:/home/agent
       - opencode-workspace:/workspace
-      # Same project bind mount as the opencode service so code-server edits
-      # the host repository rather than an empty path in the shared volume.
       - ${PWD}:/workspace/${PROJECT_NAME}
     tmpfs:
       - /tmp:size=512m
@@ -46,10 +44,6 @@ services:
     cpus: 2.0
     restart: always
     depends_on:
-      # Create the shared volumes from the devbox image first: it owns
-      # /workspace and /home/agent as 1000:1000, whereas this image has no
-      # /workspace, so initialising the volume here would leave it root-owned
-      # and unwritable for the uid 1000 processes in both containers.
       - opencode
     # Only necessary for the Traefik gateway
     labels:

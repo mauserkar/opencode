@@ -14,7 +14,7 @@ args:
   # Kept in sync with VERSION by `make sync-examples` (the Makefile passes
   # --env-arg devboxVersion=$(DEVBOX_VERSION), overriding this default).
   devboxVersion:
-    default: "4.0.2"
+    default: "4.0.4"
 
 kits:
   - source: ${{ env.args.configDir }}/sbx/opencode-devbox

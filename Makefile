@@ -28,7 +28,7 @@ export CODESERVER_VERSION DEVBOX_VERSION DEVBOX_IMAGE GO_VERSION GRAPHIFY_PYTHON
        UV_VERSION YQ_VERSION PROJECT_NAME
 
 .PHONY: help gateway-up gateway-down build build-multiarch run-dev \
-        sync-examples sbx-build sbx-plan sbx-run sbx-stop sbx-rm sbx-ports sbx-shell
+        sync-examples sbx-build sbx-plan sbx-run sbx-stop sbx-rm sbx-ports sbx-shell clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -80,4 +80,11 @@ sbx-ports: ## Show published ports of the Docker Sandboxes devbox
 
 sbx-shell: ## Open a shell inside the Docker Sandboxes devbox
 	$(SBX) exec -it $(SBX_NAME) bash
+
+clean: ## Remove the devbox containers and volumes (PROJECT_NAME=<name> to override)
+	docker stop $(SBX_NAME)-code || true
+	docker rm $(SBX_NAME)-code || true
+	docker stop $(SBX_NAME) || true
+	docker rm $(SBX_NAME) || true
+	docker volume rm $(SBX_NAME)-home $(SBX_NAME)-workspace || true
 
