@@ -35,7 +35,7 @@ jobs:
         with:
           registry: docker.io
           username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          password: ${{ secrets.DOCKER_HUB_PAT }}
 
       # Build args and DEVBOX_VERSION come from VERSION via the Makefile;
       # DEVBOX_IMAGE selects the Docker Hub repository. Tag pushes build and
