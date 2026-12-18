@@ -12,7 +12,7 @@ name: opencode-devbox-${PROJECT_NAME:?PROJECT_NAME is required}
 services:
   code-server:
     image: codercom/code-server:${CODESERVER_VERSION:-4.151.0}
-    container_name: code-server-${PROJECT_NAME}
+    container_name: opencode-devbox-${PROJECT_NAME}-code
     working_dir: /workspace/${PROJECT_NAME}
     user: "1000:1000"
     command:
@@ -41,6 +41,12 @@ services:
     mem_limit: 4g
     cpus: 2.0
     restart: always
+    depends_on:
+      # Create the shared volumes from the devbox image first: it owns
+      # /workspace and /home/agent as 1000:1000, whereas this image has no
+      # /workspace, so initialising the volume here would leave it root-owned
+      # and unwritable for the uid 1000 processes in both containers.
+      - opencode
     # Only necessary for the Traefik gateway
     labels:
       - "traefik.enable=true"
