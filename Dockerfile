@@ -21,9 +21,10 @@ RUN npm install -g --allow-scripts=@opencode/cli \
     && npm cache clean --force \
     && rm -rf /root/.npm /tmp/*
 
-# ---------- Stage: downloaded binaries (kubectl, helm, yq) ----------
+# ---------- Stage: downloaded binaries (kubectl, helm, yq, code-server) ----------
 FROM ubuntu:24.04 AS tools
 ARG TARGETARCH
+ARG CODESERVER_VERSION
 ARG HELM_VERSION
 ARG KUBECTL_VERSION
 ARG YQ_VERSION
@@ -52,6 +53,15 @@ RUN cd /tmp \
     && echo "${EXPECTED}  yq" | sha256sum -c - \
     && install -m 0755 yq /out-yq
 
+# code-server publishes no checksum file, so only the version is pinned (in
+# VERSION). The archive's top-level directory is
+# `code-server-${CODESERVER_VERSION}-linux-${TARGETARCH}`.
+RUN cd /tmp \
+    && TARBALL="code-server-${CODESERVER_VERSION}-linux-${TARGETARCH}.tar.gz" \
+    && curl -fsSL -o "${TARBALL}" "https://github.com/coder/code-server/releases/download/v${CODESERVER_VERSION}/${TARBALL}" \
+    && mkdir -p /out-code-server \
+    && tar -xzf "${TARBALL}" -C /out-code-server --strip-components=1
+
 # ---------- Official images for static binaries ----------
 FROM ghcr.io/opentofu/opentofu:${OPENTOFU_VERSION}-minimal AS tofu
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
@@ -66,7 +76,7 @@ ARG GRAPHIFY_PYTHON_VERSION
 ARG GRAPHIFY_VERSION
 
 LABEL org.opencontainers.image.title="opencode-devbox" \
-      org.opencontainers.image.description="Dev environment: go, opentofu, node.js, python, opencode, openspec, graphify, kubectl, helm, make, glab" \
+      org.opencontainers.image.description="Dev environment: go, opentofu, node.js, python, opencode, openspec, graphify, code-server, kubectl, helm, make, glab" \
       org.opencontainers.image.version="${OPENCODE_VERSION}"
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -112,6 +122,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=tools /out-kubectl /usr/local/bin/kubectl
 COPY --from=tools /out-helm    /usr/local/bin/helm
 COPY --from=tools /out-yq      /usr/local/bin/yq
+COPY --from=tools /out-code-server /opt/code-server
+# code-server's launcher resolves symlinks, so a link in /usr/local/bin works.
+RUN ln -s /opt/code-server/bin/code-server /usr/local/bin/code-server
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod 0755 /usr/local/bin/entrypoint.sh
 COPY --from=tofu  /usr/local/bin/tofu /usr/local/bin/tofu
 COPY --from=uv    /uv /usr/local/bin/uv
 COPY --from=go    /usr/local/go /usr/local/go
@@ -140,17 +155,20 @@ RUN uv python install ${GRAPHIFY_PYTHON_VERSION} \
            "graphifyy==${GRAPHIFY_VERSION}" \
     && rm -rf /root/.cache ${HOME}/.cache
 
+# List every intermediate directory explicitly: `install -d` only applies
+# -o/-g to the directories named as arguments, not to implicitly created
+# parents such as ${HOME}/.config or ${HOME}/.local.
 RUN install -d -o agent -g agent \
         /workspace \
-        ${GOPATH}/src \
-        ${GOPATH}/bin \
+        ${GOPATH} ${GOPATH}/src ${GOPATH}/bin \
         ${HOME}/.cache \
-        ${HOME}/.config/opencode \
-        ${HOME}/.local/share/opencode \
-        ${HOME}/.local/state/opencode
+        ${HOME}/.config ${HOME}/.config/opencode \
+        ${HOME}/.local ${HOME}/.local/share ${HOME}/.local/share/opencode \
+        ${HOME}/.local/state ${HOME}/.local/state/opencode \
+        ${HOME}/.code-server ${HOME}/.code-server/config ${HOME}/.code-server/share
 
 USER agent
 WORKDIR /workspace
-EXPOSE 4096
+EXPOSE 4096 8080
 
-ENTRYPOINT ["opencode", "serve", "--hostname", "0.0.0.0", "--port", "4096"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

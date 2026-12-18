@@ -87,6 +87,7 @@ make build-multiarch PUSH=1     # build and push the multi-arch manifest
 | `PROJECT_NAME`             | Name used for the container and mount target (`/workspace/<PROJECT_NAME>`).                      |
 | `OPENCODE_PROFILE`         | Config profile to load: `work` or `personal` (default: `personal`).                              |
 | `OPENCODE_SERVER_PASSWORD` | Password to authenticate with the server (username is fixed to `opencode` in V2).                |
+| `CODE_SERVER_PASSWORD`     | Optional code-server password; defaults to `OPENCODE_SERVER_PASSWORD` when unset.                |
 | `DEVBOX_VERSION`           | Image tag for `docker-compose.yaml` (set automatically from `VERSION` by `make`, or explicitly). |
 
 > **Note:** `package.json`, `package-lock.json`, and `node_modules/` are **not versioned** (they are listed in `.gitignore`). A fresh clone will not contain them, and they are not required at runtime.
@@ -250,6 +251,7 @@ Image based on `ubuntu:26.04` with the tooling required for the workflow:
 - **OpenTofu** 1.13.12
 - **OpenCode** 2.6.3
 - **OpenSpec** 2.4.1
+- **code-server** 4.151.0 (VS Code in the browser, standalone release; served under `/code/` through the gateway, state in `~/.code-server/`)
 - **Graphify** 0.9.131 (knowledge-graph CLI, isolated `uv` tool env on Python 3.14)
 - **CLI utilities**: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.55.1), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.38.0), `helm` (4.3.3), `make`, `glab` (GitLab CLI).
 
@@ -265,7 +267,7 @@ GitHub Actions (`.github/workflows/build.yml`) builds both architectures and pus
 - `agents/`, `commands/`, `skills/`, `scripts/`, `opencode.jsonc`, `AGENTS.md`, and `profiles/` read-only into `/home/agent/.config/opencode/`,
 - persistent volumes for `/home/agent` (tooling, OpenCode data/state) and `/workspace` (so git worktrees can be created as siblings of the repo).
 
-The container runs `opencode serve` on port `4096`, reachable through the Traefik gateway, with hardening: non-root `agent` user (UID/GID `1000`), `read_only` root filesystem (with writable volumes for home and workspace plus a `/tmp` tmpfs), `cap_drop: ALL`, `no-new-privileges`, `pids_limit`, and fixed `mem_limit: 8g` / `cpus: 4.0`.
+The container runs `opencode serve` on port `4096` and code-server on port `8080`, both reachable through the Traefik gateway: OpenCode at `http://<PROJECT_NAME>.docker.localhost` and code-server at `http://<PROJECT_NAME>.docker.localhost/code/` (use the trailing slash; `/code` redirects there). Hardening: non-root `agent` user (UID/GID `1000`), `read_only` root filesystem (with writable volumes for home and workspace plus a `/tmp` tmpfs), `cap_drop: ALL`, `no-new-privileges`, `pids_limit`, and fixed `mem_limit: 8g` / `cpus: 4.0`.
 
 > **Security note:** `OPENCODE_SERVER_PASSWORD` is passed as a container environment variable and is therefore visible via `docker inspect`. OpenCode V2 uses the fixed username `opencode`; `OPENCODE_SERVER_USERNAME` is not read. Keep `.env` out of version control.
 

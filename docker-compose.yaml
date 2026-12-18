@@ -8,6 +8,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
+        CODESERVER_VERSION: ${CODESERVER_VERSION}
         GO_VERSION: ${GO_VERSION}
         GRAPHIFY_PYTHON_VERSION: ${GRAPHIFY_PYTHON_VERSION}
         GRAPHIFY_VERSION: ${GRAPHIFY_VERSION}
@@ -92,8 +93,21 @@ services:
     # Only necessary for the Traefik gateway
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.${PROJECT_NAME}.rule=Host(`${PROJECT_NAME}.docker.localhost`)"
+      # OpenCode on / (priority 1), code-server on /code (priority 10, stripped
+      # before reaching the backend). Explicit services are required because a
+      # container now defines two backends.
       - "traefik.http.services.${PROJECT_NAME}.loadbalancer.server.port=4096"
+      - "traefik.http.routers.${PROJECT_NAME}.rule=Host(`${PROJECT_NAME}.docker.localhost`)"
+      - "traefik.http.routers.${PROJECT_NAME}.service=${PROJECT_NAME}"
+      - "traefik.http.middlewares.${PROJECT_NAME}-code-strip.stripprefix.prefixes=/code"
+      - "traefik.http.middlewares.${PROJECT_NAME}-code-redirect.redirectregex.regex=^(https?://[^/]+/code)$$"
+      - "traefik.http.middlewares.${PROJECT_NAME}-code-redirect.redirectregex.replacement=$${1}/"
+      - "traefik.http.middlewares.${PROJECT_NAME}-code-redirect.redirectregex.permanent=true"
+      - "traefik.http.services.${PROJECT_NAME}-code.loadbalancer.server.port=8080"
+      - "traefik.http.routers.${PROJECT_NAME}-code.rule=Host(`${PROJECT_NAME}.docker.localhost`) && PathPrefix(`/code`)"
+      - "traefik.http.routers.${PROJECT_NAME}-code.priority=10"
+      - "traefik.http.routers.${PROJECT_NAME}-code.service=${PROJECT_NAME}-code"
+      - "traefik.http.routers.${PROJECT_NAME}-code.middlewares=${PROJECT_NAME}-code-redirect,${PROJECT_NAME}-code-strip"
     networks:
       - traefik-net
 
