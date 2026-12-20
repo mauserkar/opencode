@@ -6,13 +6,17 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "google-vertex/gemini-4-neon",
   "default_agent": "resolver",
+
   "permissions": [
     { "action": "skill", "resource": "*", "effect": "allow" },
     { "action": "skill", "resource": "experimental-*", "effect": "deny" },
   ],
+
   "policies": [
     { "action": "provider.use", "resource": "opencode", "effect": "deny" },
+    { "action": "websearch.use", "resource": "*", "effect": "deny" },
   ],
+
   "agents": {
     "title": {
       "model": "google-vertex/gemini-4-neon",

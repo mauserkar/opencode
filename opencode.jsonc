@@ -16,7 +16,19 @@
       "description": "Read-only research of the codebase and the web.",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "subagent", "resource": "*", "effect": "deny" }
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+        { "action": "shell", "resource": "ls *", "effect": "allow" },
+        { "action": "shell", "resource": "pwd", "effect": "allow" },
+        { "action": "shell", "resource": "openspec list *", "effect": "allow" },
+        { "action": "shell", "resource": "openspec show *", "effect": "allow" },
+        { "action": "shell", "resource": "openspec validate *", "effect": "allow" }
       ]
     },
 
@@ -25,7 +37,19 @@
       "description": "Reviews changes for correctness and regressions without editing.",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "subagent", "resource": "*", "effect": "deny" }
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+        { "action": "shell", "resource": "ls *", "effect": "allow" },
+        { "action": "shell", "resource": "pwd", "effect": "allow" },
+        { "action": "shell", "resource": "openspec list *", "effect": "allow" },
+        { "action": "shell", "resource": "openspec show *", "effect": "allow" },
+        { "action": "shell", "resource": "openspec validate *", "effect": "allow" }
       ]
     },
 
@@ -34,7 +58,19 @@
       "description": "Reviews changes for security issues without editing.",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
-        { "action": "subagent", "resource": "*", "effect": "deny" }
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+
+        { "action": "shell", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "git status *", "effect": "allow" },
+        { "action": "shell", "resource": "git diff *", "effect": "allow" },
+        { "action": "shell", "resource": "git log *", "effect": "allow" },
+        { "action": "shell", "resource": "git show *", "effect": "allow" },
+        { "action": "shell", "resource": "git ls-files *", "effect": "allow" },
+        { "action": "shell", "resource": "ls *", "effect": "allow" },
+        { "action": "shell", "resource": "pwd", "effect": "allow" },
+        { "action": "shell", "resource": "openspec list *", "effect": "allow" },
+        { "action": "shell", "resource": "openspec show *", "effect": "allow" },
+        { "action": "shell", "resource": "openspec validate *", "effect": "allow" }
       ]
     },
 
@@ -196,8 +232,8 @@
     { "action": "tool.use", "resource": "edit:*.git/*", "effect": "deny" },
     { "action": "tool.use", "resource": "edit:*/go/pkg/mod/*", "effect": "deny" },
 
-    { "action": "tool.use", "resource": "shell:env *", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:printenv *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:env", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:printenv*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*.env", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*.env *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*.env.*", "effect": "deny" },
@@ -225,26 +261,16 @@
     { "action": "tool.use", "resource": "shell:scp *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:sftp *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:docker *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:sudo *", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git push *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git -C * push*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git -c * push*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*169.254.169.254*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:*metadata.google.internal*", "effect": "deny" },
 
-    { "action": "tool.use", "resource": "shell:rm -rf /", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -rf /?", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -fr /", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -fr /?", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -rf ~", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -rf ~/?", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -fr ~", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -fr ~/?", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -rf .", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -rf ./?", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -fr .", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -fr ./?", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -rf /workspace", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:rm -fr /workspace", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:find / -delete*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:chmod -R 777 /", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:find * -delete*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:chmod -R 777 *", "effect": "deny" },
 
     { "action": "tool.use", "resource": "webfetch:*169.254.169.254*", "effect": "deny" },
     { "action": "tool.use", "resource": "webfetch:*metadata.google.internal*", "effect": "deny" },
@@ -252,6 +278,25 @@
     { "action": "tool.use", "resource": "webfetch:*fd00:ec2::254*", "effect": "deny" },
     { "action": "tool.use", "resource": "webfetch:*localhost*", "effect": "deny" },
     { "action": "tool.use", "resource": "webfetch:*127.0.0.1*", "effect": "deny" },
-    { "action": "tool.use", "resource": "webfetch:*[::1]*", "effect": "deny" }
+    { "action": "tool.use", "resource": "webfetch:*[::1]*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*0.0.0.0*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://10.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://192.168.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.16.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.17.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.18.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.19.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.20.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.21.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.22.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.23.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.24.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.25.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.26.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.27.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.28.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.29.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.30.*", "effect": "deny" },
+    { "action": "tool.use", "resource": "webfetch:*://172.31.*", "effect": "deny" }
   ]
 }
