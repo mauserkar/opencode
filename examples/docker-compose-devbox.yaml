@@ -4,12 +4,13 @@
 
 # Includes both the base devbox and the code-server layer; code-server inherits
 # all its configuration and shares the project's home and workspace volumes.
+# To enable code-server, uncomment its include entry below.
 
 include:
   - path: ${HOME}/.config/opencode/docker-compose.yaml
     project_directory: .
-  - path: ${HOME}/.config/opencode/docker-compose-code.yaml
-    project_directory: .
+  # - path: ${HOME}/.config/opencode/docker-compose-code.yaml
+  #   project_directory: .
 
 services:
   opencode:
@@ -17,7 +18,7 @@ services:
     #   Published by the GitHub Actions pipeline to Docker Hub; the tag is kept
     #   in sync with VERSION by `make sync-examples`. To use a locally built
     #   image instead, point `image:` to opencode-devbox:<DEVBOX_VERSION>.
-    image: carlosgaro/opencode-devbox:4.1.0
+    image: carlosgaro/opencode-devbox:4.1.1
     # Do not inherit the base compose `build:` section (it resolves against this
     # target repository and would try to build the wrong Dockerfile).
     build: !reset null

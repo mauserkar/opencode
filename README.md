@@ -20,6 +20,7 @@ Personal [OpenCode](https://opencode.ai) configuration plus a reproducible Docke
 ├── VERSION                      # Tool and devbox image versions
 ├── Dockerfile                   # Devbox image
 ├── docker-compose.yaml          # Base container orchestration (included by target repos)
+├── docker-compose-code.yaml     # Optional code-server service (uncomment in the example)
 ├── docker-compose-gateway.yaml  # Traefik gateway for routing `*.docker.localhost`
 ├── Makefile                     # Shortcuts to build/run the devbox (`make help`)
 ├── .env.example                 # Environment variable template
@@ -51,6 +52,8 @@ cd /path/to/your/project
 PROJECT_NAME=$(basename "$PWD") docker compose -f docker-compose-devbox.yaml up -d --force-recreate
 
 # Once running, the server is available at http://<PROJECT_NAME>.docker.localhost (use password: opencode).
+# To enable code-server, uncomment its include entry in docker-compose-devbox.yaml and re-run:
+# http://code-<PROJECT_NAME>.docker.localhost
 ```
 
 ### Makefile
@@ -251,7 +254,7 @@ Image based on `ubuntu:26.04` with the tooling required for the workflow:
 - **OpenTofu** 1.13.12
 - **OpenCode** 2.6.3
 - **OpenSpec** 2.4.1
-- **code-server** 4.151.0 (VS Code in the browser, optional separate `docker-compose-code.yaml` service sharing the devbox volumes, reachable at `http://code-<PROJECT_NAME>.docker.localhost`)
+- **code-server** 4.151.0 (VS Code in the browser, optional `docker-compose-code.yaml` service sharing the devbox volumes, reachable at `http://code-<PROJECT_NAME>.docker.localhost`; uncomment its include entry in the example to enable)
 - **Graphify** 0.9.131 (knowledge-graph CLI, isolated `uv` tool env on Python 3.14)
 - **CLI utilities**: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.55.1), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.38.0), `helm` (4.3.3), `make`, `glab` (GitLab CLI).
 
@@ -267,13 +270,13 @@ GitHub Actions (`.github/workflows/build.yml`) builds both architectures and pus
 - `agents/`, `commands/`, `skills/`, `scripts/`, `opencode.jsonc`, `AGENTS.md`, and `profiles/` read-only into `/home/agent/.config/opencode/`,
 - persistent volumes for `/home/agent` (tooling, OpenCode data/state) and `/workspace` (so git worktrees can be created as siblings of the repo).
 
-The container runs `opencode serve` on port `4096`, reachable through the Traefik gateway at `http://<PROJECT_NAME>.docker.localhost`. An optional separate code-server service (`docker-compose-code.yaml`) shares the same home and workspace volumes and is reachable at `http://code-<PROJECT_NAME>.docker.localhost` (start the devbox first so the volumes exist). Hardening: non-root `agent` user (UID/GID `1000`), `read_only` root filesystem (with writable volumes for home and workspace plus a `/tmp` tmpfs), `cap_drop: ALL`, `no-new-privileges`, `pids_limit`, and fixed `mem_limit: 8g` / `cpus: 4.0`.
+The container runs `opencode serve` on port `4096`, reachable through the Traefik gateway at `http://<PROJECT_NAME>.docker.localhost`. An optional code-server service (`docker-compose-code.yaml`) shares the same home and workspace volumes and is reachable at `http://code-<PROJECT_NAME>.docker.localhost` (start the devbox first so the volumes exist). Hardening: non-root `agent` user (UID/GID `1000`), `read_only` root filesystem (with writable volumes for home and workspace plus a `/tmp` tmpfs), `cap_drop: ALL`, `no-new-privileges`, `pids_limit`, and fixed `mem_limit: 8g` / `cpus: 4.0`.
 
 > **Security note:** `OPENCODE_SERVER_PASSWORD` is passed as a container environment variable and is therefore visible via `docker inspect`. OpenCode V2 uses the fixed username `opencode`; `OPENCODE_SERVER_USERNAME` is not read. Keep `.env` out of version control.
 
 > **Using in a target repository:** copy `examples/docker-compose-devbox.yaml` into the target repository as `docker-compose-devbox.yaml`. It uses Compose `include:` to inherit `${HOME}/.config/opencode/docker-compose.yaml` (with `project_directory: .`) and overrides only project-specific settings (`working_dir`, `image`, `OPENCODE_PROFILE`, extra volumes/ports/env) and clears the inherited `build:` section (`build: !reset null`) so Compose never builds the target repository's own Dockerfile. It pulls the published image `carlosgaro/opencode-devbox:${DEVBOX_VERSION}`; if the Docker Hub repository is private, log in first with `docker login` (access token with read scope). To use a locally built image instead, set `image: opencode-devbox:<DEVBOX_VERSION>` after `make build`. Run it with `PROJECT_NAME=$(basename "$PWD") docker compose -f docker-compose-devbox.yaml up -d` (do not also pass `docker-compose.yaml`: `include:` already pulls in `${HOME}/.config/opencode/docker-compose.yaml`), or `make run-dev` (pass `COMPOSE_FILE=docker-compose-devbox.yaml` when the file is renamed). The pinned `image:` tag is synced with `VERSION` by `make sync-examples`.
 
-> **code-server:** the example includes two files: `${HOME}/.config/opencode/docker-compose.yaml` and `${HOME}/.config/opencode/docker-compose-code.yaml`. The latter only adds the `code-server` service, which inherits the project name, network, hardening, and shared `home`/`workspace` volumes plus the `${PWD}:/workspace/${PROJECT_NAME}` bind mount of the working repo, reachable at `http://code-${PROJECT_NAME}.docker.localhost` (password `CODE_SERVER_PASSWORD`, defaulting to `OPENCODE_SERVER_PASSWORD`). Without the example, load both with `-f docker-compose.yaml -f docker-compose-code.yaml`; the base file alone omits code-server.
+> **code-server (optional):** the example also contains a commented include entry for `${HOME}/.config/opencode/docker-compose-code.yaml`. Uncomment it to enable the `code-server` service, which inherits the project name, network, hardening, and shared `home`/`workspace` volumes plus the `${PWD}:/workspace/${PROJECT_NAME}` bind mount of the working repo, and is reachable at `http://code-${PROJECT_NAME}.docker.localhost` (password `CODE_SERVER_PASSWORD`, defaulting to `OPENCODE_SERVER_PASSWORD`). Without the example, load both with `-f docker-compose.yaml -f docker-compose-code.yaml`; the base file alone omits code-server.
 
 > **Build context:** `docker-compose.yaml` builds from `.` (this repository); `make build` (or `make build-multiarch`) is only needed for local development and the `sbx` workflow (`make sbx-build`), since target repositories pull the image published to Docker Hub by CI.
 
