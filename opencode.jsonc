@@ -8,7 +8,22 @@
 
     "developer": {
       "mode": "all",
-      "description": "Implements code changes and fixes."
+      "description": "Implements code changes and fixes.",
+      "permissions": [
+        { "action": "question", "resource": "*", "effect": "deny" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "rm -*", "effect": "deny" },
+        { "action": "shell", "resource": "sudo *", "effect": "deny" },
+        { "action": "shell", "resource": "curl *", "effect": "ask" },
+        { "action": "shell", "resource": "wget *", "effect": "ask" },
+        { "action": "shell", "resource": "nc *", "effect": "deny" },
+        { "action": "shell", "resource": "ncat *", "effect": "deny" },
+        { "action": "external_directory", "resource": "*", "effect": "allow" }
+      ]
     },
 
     "researcher": {
@@ -17,7 +32,6 @@
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "subagent", "resource": "*", "effect": "deny" },
-
         { "action": "shell", "resource": "*", "effect": "deny" },
         { "action": "shell", "resource": "git status *", "effect": "allow" },
         { "action": "shell", "resource": "git diff *", "effect": "allow" },
@@ -38,7 +52,6 @@
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "subagent", "resource": "*", "effect": "deny" },
-
         { "action": "shell", "resource": "*", "effect": "deny" },
         { "action": "shell", "resource": "git status *", "effect": "allow" },
         { "action": "shell", "resource": "git diff *", "effect": "allow" },
@@ -59,7 +72,6 @@
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "subagent", "resource": "*", "effect": "deny" },
-
         { "action": "shell", "resource": "*", "effect": "deny" },
         { "action": "shell", "resource": "git status *", "effect": "allow" },
         { "action": "shell", "resource": "git diff *", "effect": "allow" },
@@ -130,22 +142,17 @@
       "permissions": [
         { "action": "question", "resource": "*", "effect": "deny" },
         { "action": "webfetch", "resource": "*", "effect": "allow" },
-
-        { "action": "shell", "resource": "*", "effect": "deny" },
-        { "action": "shell", "resource": "git status *", "effect": "allow" },
-        { "action": "shell", "resource": "git diff *", "effect": "allow" },
-        { "action": "shell", "resource": "git log *", "effect": "allow" },
-        { "action": "shell", "resource": "git show *", "effect": "allow" },
-        { "action": "shell", "resource": "ls *", "effect": "allow" },
-        { "action": "shell", "resource": "pwd", "effect": "allow" },
-
-        { "action": "external_directory", "resource": "*", "effect": "deny" },
-        { "action": "external_directory", "resource": "/private/tmp/*", "effect": "allow" },
-        { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
-        { "action": "external_directory", "resource": "/workspace/*", "effect": "allow" },
-        { "action": "external_directory", "resource": "~/.config/opencode/*", "effect": "allow" },
-        { "action": "external_directory", "resource": "~/AppData/Local/Temp/*", "effect": "allow" },
-        { "action": "external_directory", "resource": "~/go/pkg/mod/*", "effect": "allow" }
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "rm -*", "effect": "deny" },
+        { "action": "shell", "resource": "sudo *", "effect": "deny" },
+        { "action": "shell", "resource": "curl *", "effect": "ask" },
+        { "action": "shell", "resource": "wget *", "effect": "ask" },
+        { "action": "shell", "resource": "nc *", "effect": "deny" },
+        { "action": "shell", "resource": "ncat *", "effect": "deny" },
+        { "action": "external_directory", "resource": "*", "effect": "allow" }
       ]
     }
   },
