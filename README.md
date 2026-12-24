@@ -268,7 +268,7 @@ The container runs `opencode serve` on port `4096`, reachable through the Traefi
 An alternative to Compose, using [`sbx`](https://docs.docker.com/ai/sandboxes/) (Docker Sandboxes). Instead of a container it runs a microVM sandbox with its own Docker daemon, and it publishes the OpenCode server on a host loopback port rather than through Traefik.
 
 - `sbxenv.yaml` defines the environment: `projectName`, `workspace`, `configDir`, `devboxVersion` (from `VERSION`), `profile` (`personal`/`work`), `serverPassword` (used by both OpenCode and code-server), ports `4096` and `8080`, and `2` CPUs / `4g` memory (`sandboxOptions`).
-- `sbx/opencode-devbox/opencode-devbox.yaml` is a v3 sandbox kit (`schemaVersion: "3"`, `kind: workload`) that builds on top of the local `opencode-devbox:${DEVBOX_VERSION}` image (`FROM opencode-devbox:${DEVBOX_VERSION}`), reusing the exact same pre-baked toolchain as the Compose devbox, and runs `opencode serve` on `0.0.0.0:4096`.
+- `sbx/opencode-devbox/opencode-devbox.yaml` is a v3 sandbox kit (`schemaVersion: "3"`, `kind: workload`) that builds on top of the local `opencode-devbox:${DEVBOX_VERSION}` image (`FROM opencode-devbox:${DEVBOX_VERSION}`), reusing the exact same pre-baked toolchain as the Compose devbox, and starts `opencode serve` on `0.0.0.0:4096` as a background `lifecycle@1` `startup` hook (like code-server, so it also runs with `sbx env run --detach`). The attached agent session is a shell (`ENTRYPOINT ["/bin/bash"]`) and does not start a second OpenCode server.
 - `sbx/code-server/code-server.yaml` is a v3 mixin (`kind: mixin`) that packages `code-server` from `codercom/code-server:${CODESERVER_VERSION}`, starts it in the background on port `8080` via `lifecycle@1`, publishes it with `port@1`, and keeps the sandbox running with `long-running@1`. It replaces the optional `docker-compose-code.yaml` service; there is no Traefik or shared Compose volume in `sbx` because it runs alongside `opencode` in the same sandbox.
 - Run `make sbx-build` on first setup (and after `VERSION`/image updates) to build `opencode-devbox:<VERSION>` and load it into Docker Sandboxes via `sbx template load`.
 - The config directory (`$HOME/.config/opencode` by default) is the workspace when running this repository's `sbxenv.yaml` (the repo is normally cloned there), or a read-only `additionalWorkspaces` entry in the target-repo example. Its contents are copied into `/home/agent/.config/opencode/` by the kit's `lifecycle@1` `install` hook (`cp -a`), so the same `opencode.jsonc`, agents, commands, skills, and profiles are used. Changes to the config require recreating the sandbox.
@@ -280,13 +280,13 @@ Prerequisites: `sbx` installed and signed in (`sbx login`). On Linux, local sand
 ```bash
 make sbx-build                       # build devbox image and load into sbx
 make sbx-plan                        # review the environment plan
-make sbx-run                         # create/attach with $PWD as workspace
+make sbx-run                         # create/attach a shell with $PWD as workspace
 make sbx-shell                       # shell inside the sandbox
 make sbx-ports                       # show the published port
 make sbx-stop                        # stop it
 make sbx-rm                          # remove sandbox and its state
 ```
 
-The OpenCode server is available at `http://localhost:4096` (username `opencode`) and code-server at `http://localhost:8080` (password `serverPassword`, default `opencode`). Keep `make sbx-run` attached: the sandbox stops after its last session disconnects (the `long-running@1` capability keeps it alive while code-server is published). Override defaults with `SBX_CONFIG_DIR`, `SBX_PROFILE`, `SBX_SERVER_PASSWORD`, `SBX_ENV_FILE`, or `SBX=...`.
+The OpenCode server is available at `http://localhost:4096` (username `opencode`) and code-server at `http://localhost:8080` (password `serverPassword`, default `opencode`). Both start on every sandbox boot via `lifecycle@1` `startup` hooks, and the `long-running@1` capability keeps the sandbox alive after sessions disconnect (including detached runs). Override defaults with `SBX_CONFIG_DIR`, `SBX_PROFILE`, `SBX_SERVER_PASSWORD`, `SBX_ENV_FILE`, or `SBX=...`.
 
 > **Differences from Compose:** no Traefik gateway or `traefik-net` (publish is loopback-only; use `sbx ports`), no named volumes (the sandbox persists until `sbx rm`, the workspace is a direct host mount), default resources are `2` CPUs / `4g` memory (vs. `4` CPUs / `8g` in Compose), and no container-level `read_only`/`cap_drop` hardening (isolation is the microVM boundary). Network egress is open (`**`) to match the Compose setup; narrow it in `sbx/opencode-devbox/opencode-devbox.yaml` if needed.

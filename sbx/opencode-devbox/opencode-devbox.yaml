@@ -22,6 +22,9 @@ build: |
   # check=skip=InvalidDefaultArgInFrom
   ARG DEVBOX_VERSION
   FROM opencode-devbox:${DEVBOX_VERSION}
+  # opencode serve runs as a lifecycle startup hook; the attached agent
+  # session is a shell so it never competes for port 4096.
+  ENTRYPOINT ["/bin/bash"]
 
 capabilities:
   - type: com.docker.sandbox/sbx@1
@@ -46,6 +49,14 @@ capabilities:
             rm -rf /home/agent/.config/opencode
             mkdir -p /home/agent/.config/opencode
             cp -a "${{ kit.args.configDir }}/." /home/agent/.config/opencode/
+      startup:
+        - description: Start OpenCode server in the background
+          user: "1000"
+          background: true
+          env: [WORKSPACE_DIR, OPENCODE_CONFIG, OPENCODE_SERVER_PASSWORD]
+          command: |
+            cd "${WORKSPACE_DIR:-/workspace}"
+            exec opencode serve --hostname 0.0.0.0 --port 4096 --print-logs
 
   # - type: com.docker.sandbox/credential@1
   #   optional: true
