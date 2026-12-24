@@ -26,7 +26,7 @@ services:
     environment:
       - HOME=/home/agent
       - TZ=UTC
-      - PASSWORD=${CODE_SERVER_PASSWORD:-${OPENCODE_SERVER_PASSWORD:-opencode}}
+      - PASSWORD=${OPENCODE_SERVER_PASSWORD:-opencode}
       - XDG_CONFIG_HOME=/home/agent/.code-server/config
       - XDG_DATA_HOME=/home/agent/.code-server/share
     volumes:
