@@ -80,6 +80,7 @@ services:
       - TZ=UTC
       - OPENCODE_CONFIG=/home/agent/.config/opencode/profiles/${OPENCODE_PROFILE:-personal}/opencode.jsonc
       - OPENCODE_SERVER_PASSWORD=${OPENCODE_SERVER_PASSWORD-opencode}
+      - WORKSPACE=/workspace/${PROJECT_NAME}
     read_only: true
     cap_drop:
       - ALL
