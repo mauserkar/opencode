@@ -14,7 +14,7 @@ args:
   # Kept in sync with VERSION by `make sync-examples` (the Makefile passes
   # --env-arg devboxVersion=$(DEVBOX_VERSION), overriding this default).
   devboxVersion:
-    default: "4.2.1"
+    default: "4.2.2"
   # Shared password for the OpenCode server and the code-server UI.
   serverPassword:
     default: "opencode"
