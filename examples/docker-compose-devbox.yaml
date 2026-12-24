@@ -18,7 +18,7 @@ services:
     #   Published by the GitHub Actions pipeline to Docker Hub; the tag is kept
     #   in sync with VERSION by `make sync-examples`. To use a locally built
     #   image instead, point `image:` to opencode-devbox:<DEVBOX_VERSION>.
-    image: carlosgaro/opencode-devbox:4.1.3
+    image: carlosgaro/opencode-devbox:4.2.0
     # Do not inherit the base compose `build:` section (it resolves against this
     # target repository and would try to build the wrong Dockerfile).
     build: !reset null
