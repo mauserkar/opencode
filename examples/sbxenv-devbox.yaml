@@ -15,12 +15,17 @@ args:
   # --env-arg devboxVersion=$(DEVBOX_VERSION), overriding this default).
   devboxVersion:
     default: "4.1.3"
+  # Password for the code-server UI.
+  codeServerPassword:
+    default: "opencode"
+    description: Password for the code-server UI
 
 kits:
   - source: ${{ env.args.configDir }}/sbx/opencode-devbox
     args:
       configDir: ${{ env.args.configDir }}
       devboxVersion: ${{ env.args.devboxVersion }}
+  - source: ${{ env.args.configDir }}/sbx/code-server
 
 workspace: .
 
@@ -31,10 +36,13 @@ additionalWorkspaces:
 ports:
   - sandbox: 4096
     host: 0 # random port
+  - sandbox: 8080
+    host: 0 # random port
 
 env:
   LOG_LEVEL: debug
   OPENCODE_CONFIG: /home/agent/.config/opencode/profiles/work/opencode.jsonc
+  PASSWORD: ${{ env.args.codeServerPassword }}
   OPENCODE_PROFILE: work
   GOOGLE_GENAI_USE_VERTEXAI: true
   GOOGLE_CLOUD_LOCATION: eu

@@ -15,7 +15,7 @@ Personal [OpenCode](https://opencode.ai) configuration plus a reproducible Docke
 ├── cli.json                     # OpenCode V2 CLI (TUI) settings
 ├── AGENTS.md                    # Global agent rules (language, security, worktrees)
 ├── profiles/                    # Work/personal profiles (copy examples to opencode.jsonc)
-├── sbx/                         # Docker Sandboxes v3 kit (`opencode-devbox`)
+├── sbx/                         # Docker Sandboxes v3 kits (`opencode-devbox`, `code-server` mixin)
 ├── sbxenv.yaml                  # Docker Sandboxes environment definition
 ├── VERSION                      # Tool and devbox image versions
 ├── Dockerfile                   # Devbox image
@@ -162,7 +162,6 @@ merge ──▶ archive                            (integration)
 | `devops-engineer`         | Builds CI/CD pipelines (GitHub Actions, GitLab CI), Dockerfiles, Kubernetes/Terraform delivery, deployment strategies, and incident runbooks.                        |
 | `fastapi-expert`          | Builds async Python APIs with FastAPI, Pydantic V2, async SQLAlchemy, PyJWT authentication, and `pytest`/`httpx` async tests.                                        |
 | `golang-developer`        | Implements idiomatic concurrent Go services (goroutines, channels, generics, gRPC/REST, `pprof`, table-driven `-race` tests).                                        |
-| `graphify`                | Turns a repo into a local queryable knowledge graph and visualizations (`docs/graphify/`: `graph.json`, `GRAPH_REPORT.md`, `graph.html`) via the `graphify` CLI.     |
 | `kubernetes-specialist`   | Authors and troubleshoots Kubernetes workloads, Helm charts, RBAC, NetworkPolicies, storage, service meshes, and GitOps pipelines.                                   |
 | `mcp-developer`           | Builds, validates, and hardens Model Context Protocol (MCP) servers and clients in TypeScript (`zod`) or Python (`FastMCP`/`pydantic`).                              |
 | `microservices-architect` | Designs bounded-context microservices, sync/async communication, saga/circuit-breaker resilience, and distributed observability.                                     |
@@ -178,21 +177,6 @@ merge ──▶ archive                            (integration)
 Nested under `skills/_experimental/` with IDs prefixed `experimental-*` (V2 discovers `SKILL.md` in grouping directories). The base config leaves `skill` at the default `allow`; each profile narrows it with explicit rules (`experimental-*` — `ask` in `personal`, `deny` in `work`):
 
 `experimental-cloud-architect`, `experimental-code-reviewer`, `experimental-database-optimizer`, `experimental-monitoring-expert`, `experimental-secure-code-guardian`, `experimental-security-reviewer`, `experimental-sre-engineer`.
-
-### Graphify (`skills/graphify/`)
-
-The `graphify` skill wraps the [`graphify`](https://github.com/Graphify-Labs/graphify) CLI (`graphifyy` package) to build and query a local knowledge graph of a repository. Outputs are always stored in `docs/graphify/` inside the repository root (`GRAPHIFY_OUT=docs/graphify`; the devbox image sets this by default). Typical local flow (no API key or model needed for code):
-
-```bash
-GRAPHIFY_OUT=docs/graphify graphify extract . --code-only
-GRAPHIFY_OUT=docs/graphify graphify cluster-only . --no-label     # writes docs/graphify/GRAPH_REPORT.md + graph.html
-GRAPHIFY_OUT=docs/graphify graphify query "auth database" --budget 1000 --graph docs/graphify/graph.json
-GRAPHIFY_OUT=docs/graphify graphify path "ServiceA" "ServiceB" --graph docs/graphify/graph.json
-GRAPHIFY_OUT=docs/graphify graphify explain "SymbolName" --graph docs/graphify/graph.json
-GRAPHIFY_OUT=docs/graphify graphify export callflow-html --graph docs/graphify/graph.json --output docs/graphify/callflow.html
-```
-
-Do not use `extract --out` (it appends `/graphify-out/`); set `GRAPHIFY_OUT=docs/graphify` instead. Outputs live in `docs/graphify/` (`graph.json`, `GRAPH_REPORT.md`, `graph.html`, `manifest.json`, `cache/`). Commit `graph.json`/`GRAPH_REPORT.md` only if the target repo wants to share the graph, and add `docs/graphify/cache/` to its `.gitignore`. Outside the devbox install the CLI with `uv tool install graphifyy` (requires Python 3.11.5–3.14).
 
 ## OpenCode Configuration (`opencode.jsonc`)
 
@@ -255,7 +239,6 @@ Image based on `ubuntu:26.04` with the tooling required for the workflow:
 - **OpenCode** 2.6.3
 - **OpenSpec** 2.4.1
 - **code-server** 4.151.0 (VS Code in the browser, optional `docker-compose-code.yaml` service sharing the devbox volumes, reachable at `http://code-<PROJECT_NAME>.docker.localhost`; uncomment its include entry in the example to enable)
-- **Graphify** 0.9.131 (knowledge-graph CLI, isolated `uv` tool env on Python 3.14)
 - **CLI utilities**: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.55.1), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.38.0), `helm` (4.3.3), `make`, `glab` (GitLab CLI).
 
 Tool and runtime versions (along with `DEVBOX_VERSION` for the image tag `opencode-devbox:${DEVBOX_VERSION}`) are defined in `VERSION` and exported by the `Makefile` into `docker-compose.yaml` (`build.args`). `DEVBOX_IMAGE` optionally overrides the image repository (default `opencode-devbox`). After bumping `VERSION`, run `make sync-examples` to update the pinned image tags in `examples/`. The `Dockerfile` ARGs intentionally have no defaults, so every build must go through Compose / `make` (or pass the args explicitly).
@@ -284,12 +267,13 @@ The container runs `opencode serve` on port `4096`, reachable through the Traefi
 
 An alternative to Compose, using [`sbx`](https://docs.docker.com/ai/sandboxes/) (Docker Sandboxes). Instead of a container it runs a microVM sandbox with its own Docker daemon, and it publishes the OpenCode server on a host loopback port rather than through Traefik.
 
-- `sbxenv.yaml` defines the environment: `projectName`, `workspace`, `configDir`, `devboxVersion` (from `VERSION`), `profile` (`personal`/`work`), `serverPassword`, port `4096`, and `2` CPUs / `4g` memory (`sandboxOptions`).
+- `sbxenv.yaml` defines the environment: `projectName`, `workspace`, `configDir`, `devboxVersion` (from `VERSION`), `profile` (`personal`/`work`), `serverPassword`, `codeServerPassword`, ports `4096` and `8080`, and `2` CPUs / `4g` memory (`sandboxOptions`).
 - `sbx/opencode-devbox/opencode-devbox.yaml` is a v3 sandbox kit (`schemaVersion: "3"`, `kind: workload`) that builds on top of the local `opencode-devbox:${DEVBOX_VERSION}` image (`FROM opencode-devbox:${DEVBOX_VERSION}`), reusing the exact same pre-baked toolchain as the Compose devbox, and runs `opencode serve` on `0.0.0.0:4096`.
+- `sbx/code-server/code-server.yaml` is a v3 mixin (`kind: mixin`) that packages `code-server` from `codercom/code-server:${CODESERVER_VERSION}`, starts it in the background on port `8080` via `lifecycle@1`, publishes it with `port@1`, and keeps the sandbox running with `long-running@1`. It replaces the optional `docker-compose-code.yaml` service; there is no Traefik or shared Compose volume in `sbx` because it runs alongside `opencode` in the same sandbox.
 - Run `make sbx-build` on first setup (and after `VERSION`/image updates) to build `opencode-devbox:<VERSION>` and load it into Docker Sandboxes via `sbx template load`.
 - The config directory (`$HOME/.config/opencode` by default) is mounted read-only via `additionalWorkspaces` and copied into `/home/agent/.config/opencode/` by the kit's `lifecycle@1` `install` hook (`cp -a`), so the same `opencode.jsonc`, agents, commands, skills, and profiles are used. Changes to the config require recreating the sandbox.
 - Provider credentials (`com.docker.sandbox/credential@1`) can be enabled in `sbx/opencode-devbox/opencode-devbox.yaml` (includes a commented template for OpenAI) so they are injected by the sandbox proxy (`sbx secret set openai`).
-- For target repositories, copy `examples/sbxenv-devbox.yaml` as `sbxenv-devbox.yaml` (unlike Compose, `sbxenv.yaml` has no `include:` keyword, so it points directly to the v3 kit at `${{ env.args.configDir }}/sbx/opencode-devbox` and inherits image, toolchain, default env, credentials, network policy, and CPU/RAM resources).
+- For target repositories, copy `examples/sbxenv-devbox.yaml` as `sbxenv-devbox.yaml` (unlike Compose, `sbxenv.yaml` has no `include:` keyword, so it points directly to the v3 kits at `${{ env.args.configDir }}/sbx/opencode-devbox` and `${{ env.args.configDir }}/sbx/code-server`, inheriting image, toolchain, default env, credentials, network policy, and CPU/RAM resources).
 
 Prerequisites: `sbx` installed and signed in (`sbx login`). On Linux, local sandboxes also need KVM and membership in the `kvm` group; see the [installation guide](https://docs.docker.com/ai/sandboxes/install/).
 
@@ -303,6 +287,6 @@ make sbx-stop                        # stop it
 make sbx-rm                          # remove sandbox and its state
 ```
 
-The server is available at `http://localhost:4096` (username `opencode`). Keep `make sbx-run` attached: the sandbox stops after its last session disconnects. Override defaults with `SBX_CONFIG_DIR`, `SBX_PROFILE`, `SBX_SERVER_PASSWORD`, `SBX_ENV_FILE`, or `SBX=...`.
+The OpenCode server is available at `http://localhost:4096` (username `opencode`) and code-server at `http://localhost:8080` (password `codeServerPassword`, default `opencode`). Keep `make sbx-run` attached: the sandbox stops after its last session disconnects (the `long-running@1` capability keeps it alive while code-server is published). Override defaults with `SBX_CONFIG_DIR`, `SBX_PROFILE`, `SBX_SERVER_PASSWORD`, `SBX_ENV_FILE`, or `SBX=...`.
 
 > **Differences from Compose:** no Traefik gateway or `traefik-net` (publish is loopback-only; use `sbx ports`), no named volumes (the sandbox persists until `sbx rm`, the workspace is a direct host mount), default resources are `2` CPUs / `4g` memory (vs. `4` CPUs / `8g` in Compose), and no container-level `read_only`/`cap_drop` hardening (isolation is the microVM boundary). Network egress is open (`**`) to match the Compose setup; narrow it in `sbx/opencode-devbox/opencode-devbox.yaml` if needed.

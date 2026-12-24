@@ -28,6 +28,7 @@ kits:
     args:
       configDir: ${{ env.args.configDir }}
       devboxVersion: ${{ env.args.devboxVersion }}
+  - source: ./sbx/code-server
 
 workspace: ${{ env.args.workspace }}
 
@@ -39,10 +40,13 @@ env:
   TZ: UTC
   OPENCODE_CONFIG: /home/agent/.config/opencode/profiles/${{ env.args.profile }}/opencode.jsonc
   OPENCODE_SERVER_PASSWORD: ${{ env.args.serverPassword }}
+  PASSWORD: ${{ env.args.serverPassword }}
 
 ports:
   - sandbox: 4096
     host: 4096
+  - sandbox: 8080
+    host: 8080
 
 sandboxOptions:
   cpus: 2

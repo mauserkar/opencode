@@ -1,0 +1,38 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: "Code Server"
+description: VS Code in the browser layered onto the OpenCode devbox
+sourceUrl: https://github.com/coder/code-server
+
+args:
+  version:
+    default: "4.151.0" # Kept in sync with VERSION by `make sync-examples`
+    description: code-server version to install
+    buildArg: CODESERVER_VERSION
+
+capabilities:
+  - type: com.docker.sandbox/port@1
+    config:
+      name: code-server
+      container: 8080
+
+  - type: com.docker.sandbox/long-running@1
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      startup:
+        - description: Start code-server in the background
+          user: "1000"
+          background: true
+          env: [PASSWORD, WORKSPACE_DIR]
+          command: |
+            cd "${WORKSPACE_DIR:-/workspace}"
+            export XDG_CONFIG_HOME=/home/agent/.code-server/config
+            export XDG_DATA_HOME=/home/agent/.code-server/share
+            exec code-server \
+              --bind-addr 0.0.0.0:8080 \
+              --auth password \
+              --disable-telemetry \
+              --disable-workspace-trust \
+              --disable-getting-started-override

@@ -2,8 +2,6 @@
 # All package/tool versions below are intentionally declared without defaults;
 # real values are defined in VERSION and passed via Makefile / docker-compose.yaml's build.args.
 ARG GO_VERSION
-ARG GRAPHIFY_PYTHON_VERSION
-ARG GRAPHIFY_VERSION
 ARG NODE_MAJOR
 ARG OPENTOFU_VERSION
 ARG UV_VERSION
@@ -62,11 +60,9 @@ FROM ubuntu:26.04
 ARG PYTHON_VERSION
 ARG OPENCODE_VERSION
 ARG GO_VERSION
-ARG GRAPHIFY_PYTHON_VERSION
-ARG GRAPHIFY_VERSION
 
 LABEL org.opencontainers.image.title="opencode-devbox" \
-      org.opencontainers.image.description="Dev environment: go, opentofu, node.js, python, opencode, openspec, graphify, kubectl, helm, make, glab" \
+      org.opencontainers.image.description="Dev environment: go, opentofu, node.js, python, opencode, openspec, kubectl, helm, make, glab" \
       org.opencontainers.image.version="${OPENCODE_VERSION}"
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -78,7 +74,6 @@ ENV DEBIAN_FRONTEND=noninteractive \
     OPENCODE_CONFIG=/home/agent/.config/opencode/opencode.jsonc \
     OPENCODE_SERVER_PASSWORD=opencode \
     GOPATH=/home/agent/go \
-    GRAPHIFY_OUT=docs/graphify \
     UV_PYTHON_INSTALL_DIR=/opt/python \
     UV_LINK_MODE=copy \
     PATH=/usr/local/go/bin:/home/agent/go/bin:${PATH}
@@ -129,15 +124,6 @@ RUN uv python install ${PYTHON_VERSION} \
     && PY="$(uv python find ${PYTHON_VERSION})" \
     && ln -s "$PY" /usr/local/bin/python3 \
     && ln -s "$PY" /usr/local/bin/python \
-    && rm -rf /root/.cache ${HOME}/.cache
-
-# Graphify (knowledge-graph CLI) requires Python 3.11.5-3.14, so install it
-# in a dedicated uv tool env on its own managed Python instead of the system
-# Python. The `graphify` executable is linked into /usr/local/bin.
-RUN uv python install ${GRAPHIFY_PYTHON_VERSION} \
-    && UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/usr/local/bin \
-       uv tool install --no-cache --python ${GRAPHIFY_PYTHON_VERSION} \
-           "graphifyy==${GRAPHIFY_VERSION}" \
     && rm -rf /root/.cache ${HOME}/.cache
 
 RUN install -d -o agent -g agent \

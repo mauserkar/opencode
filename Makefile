@@ -20,10 +20,11 @@ SBX_ARGS             := --env-arg projectName=$(PROJECT_NAME) \
                         --env-arg configDir=$(abspath $(SBX_CONFIG_DIR)) \
                         --env-arg devboxVersion=$(DEVBOX_VERSION) \
                         --env-arg profile=$(SBX_PROFILE) \
-                        --env-arg serverPassword=$(SBX_SERVER_PASSWORD)
+                        --env-arg serverPassword=$(SBX_SERVER_PASSWORD) \
+                        --env-arg codeServerPassword=$(SBX_SERVER_PASSWORD)
 
-export CODESERVER_VERSION DEVBOX_VERSION DEVBOX_IMAGE GO_VERSION GRAPHIFY_PYTHON_VERSION \
-       GRAPHIFY_VERSION HELM_VERSION KUBECTL_VERSION NODE_MAJOR \
+export CODESERVER_VERSION DEVBOX_VERSION DEVBOX_IMAGE GO_VERSION \
+       HELM_VERSION KUBECTL_VERSION NODE_MAJOR \
        OPENCODE_VERSION OPENSPEC_VERSION OPENTOFU_VERSION PYTHON_VERSION \
        UV_VERSION YQ_VERSION PROJECT_NAME
 
@@ -55,9 +56,10 @@ build-multiarch: ## Build amd64+arm64 from compose config with buildx (PUSH=1 to
 run-dev: ## Run opencode devbox
 	$(COMPOSE) -f $(COMPOSE_FILE) up
 
-sync-examples: ## Sync the pinned devbox image version in examples/ with VERSION
+sync-examples: ## Sync the pinned devbox and code-server versions with VERSION
 	perl -pi -e 's{^(\s*image: \S+:)\S+$$}{$${1}$(DEVBOX_VERSION)}' examples/docker-compose-devbox.yaml
 	perl -0pi -e 's{(devboxVersion:\n\s+default: ")[^"]*"}{$${1}$(DEVBOX_VERSION)"}' examples/sbxenv-devbox.yaml
+	perl -0pi -e 's{(version:\n\s+default: ")[^"]*"}{$${1}$(CODESERVER_VERSION)"}' sbx/code-server/code-server.yaml
 
 sbx-build: build ## Build the devbox image and load it into Docker Sandboxes
 	docker image save opencode-devbox:$(DEVBOX_VERSION) -o opencode-devbox-$(DEVBOX_VERSION).tar
