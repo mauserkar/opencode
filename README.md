@@ -235,9 +235,9 @@ Image based on `ubuntu:26.04` with the tooling required for the workflow:
 - **Go** 1.27.5
 - **Node.js** 26
 - **Python** 3.15 (standalone, installed via `uv` 0.14.0)
-- **OpenTofu** 1.13.12
-- **OpenCode** 2.6.3
-- **OpenSpec** 2.4.1
+- **OpenTofu** 1.13.13
+- **OpenCode** 2.6.7
+- **OpenSpec** 2.4.2
 - **code-server** 4.151.0 (VS Code in the browser, optional `docker-compose-code.yaml` service sharing the devbox volumes, reachable at `http://code-<PROJECT_NAME>.docker.localhost`; uncomment its include entry in the example to enable)
 - **CLI utilities**: `git`, `ripgrep`, `fd-find`, `jq`, `yq` (4.55.1), `curl`, `less`, `vim-tiny`, `tree`, `unzip`, `zip`, `kubectl` (1.38.0), `helm` (4.3.3), `make`, `glab` (GitLab CLI).
 
