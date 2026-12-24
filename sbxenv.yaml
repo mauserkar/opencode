@@ -32,10 +32,6 @@ kits:
 
 workspace: ${{ env.args.workspace }}
 
-additionalWorkspaces:
-  - path: ${{ env.args.configDir }}
-    readOnly: true
-
 env:
   TZ: UTC
   OPENCODE_CONFIG: /home/agent/.config/opencode/profiles/${{ env.args.profile }}/opencode.jsonc

@@ -20,8 +20,7 @@ SBX_ARGS             := --env-arg projectName=$(PROJECT_NAME) \
                         --env-arg configDir=$(abspath $(SBX_CONFIG_DIR)) \
                         --env-arg devboxVersion=$(DEVBOX_VERSION) \
                         --env-arg profile=$(SBX_PROFILE) \
-                        --env-arg serverPassword=$(SBX_SERVER_PASSWORD) \
-                        --env-arg codeServerPassword=$(SBX_SERVER_PASSWORD)
+                        --env-arg serverPassword=$(SBX_SERVER_PASSWORD)
 
 export CODESERVER_VERSION DEVBOX_VERSION DEVBOX_IMAGE GO_VERSION \
        HELM_VERSION KUBECTL_VERSION NODE_MAJOR \
