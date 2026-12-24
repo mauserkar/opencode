@@ -32,6 +32,10 @@ workspace: .
 additionalWorkspaces:
   - path: ${{ env.args.configDir }}
     readOnly: true
+  # Expose the repository at /workspace/<projectName> like the Compose devbox
+  # (sbx keeps the primary workspace at its host path).
+  - path: .
+    target: /workspace/${{ env.args.projectName }}
 
 ports:
   - sandbox: 4096
@@ -44,6 +48,7 @@ env:
   OPENCODE_CONFIG: /home/agent/.config/opencode/profiles/work/opencode.jsonc
   OPENCODE_SERVER_PASSWORD: ${{ env.args.serverPassword }}
   PASSWORD: ${{ env.args.serverPassword }}
+  WORKSPACE_PATH: /workspace/${{ env.args.projectName }}
   OPENCODE_PROFILE: work
   GOOGLE_GENAI_USE_VERTEXAI: true
   GOOGLE_CLOUD_LOCATION: eu

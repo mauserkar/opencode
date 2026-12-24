@@ -23,6 +23,8 @@ services:
       - --disable-telemetry
       - --disable-workspace-trust
       - --disable-getting-started-override
+      - --ignore-last-opened
+      - /workspace/${PROJECT_NAME}
     environment:
       - HOME=/home/agent
       - TZ=UTC

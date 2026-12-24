@@ -25,9 +25,11 @@ capabilities:
         - description: Start code-server in the background
           user: "1000"
           background: true
-          env: [PASSWORD, WORKSPACE_DIR]
+          env: [PASSWORD, WORKSPACE_PATH, WORKSPACE_DIR]
           command: |
-            cd "${WORKSPACE_DIR:-/workspace}"
+            dir="${WORKSPACE_PATH:-$WORKSPACE_DIR}"
+            dir="${dir:-/workspace}"
+            cd "$dir"
             export XDG_CONFIG_HOME=/home/agent/.code-server/config
             export XDG_DATA_HOME=/home/agent/.code-server/share
             exec code-server \
@@ -35,4 +37,6 @@ capabilities:
               --auth password \
               --disable-telemetry \
               --disable-workspace-trust \
-              --disable-getting-started-override
+              --disable-getting-started-override \
+              --ignore-last-opened \
+              "$dir"

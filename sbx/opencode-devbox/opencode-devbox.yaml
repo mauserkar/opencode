@@ -53,9 +53,10 @@ capabilities:
         - description: Start OpenCode server in the background
           user: "1000"
           background: true
-          env: [WORKSPACE_DIR, OPENCODE_CONFIG, OPENCODE_SERVER_PASSWORD]
+          env: [WORKSPACE_PATH, WORKSPACE_DIR, OPENCODE_CONFIG, OPENCODE_SERVER_PASSWORD]
           command: |
-            cd "${WORKSPACE_DIR:-/workspace}"
+            dir="${WORKSPACE_PATH:-$WORKSPACE_DIR}"
+            cd "${dir:-/workspace}"
             exec opencode serve --hostname 0.0.0.0 --port 4096 --print-logs
 
   # - type: com.docker.sandbox/credential@1
