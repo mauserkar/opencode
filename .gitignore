@@ -9,6 +9,8 @@ __pycache__/
 *.py[cod]
 
 docker-compose-devbox.yaml
+dynamic/*
+!dynamic/.gitkeep
 .env
 .env.*
 !.env.example
