@@ -9,7 +9,8 @@ Personal [OpenCode](https://opencode.ai) configuration plus a reproducible Docke
 ├── agents/                      # Agent definitions (primary and subagents)
 ├── commands/                    # Custom slash commands
 ├── skills/                      # Reusable skills
-├── scripts/                     # Optional helper scripts (mounted read-only, empty by default)
+├── scripts/                     # Helper CLIs: session backups and sbx virtual hosts
+├── dynamic/                     # Traefik file-provider routes generated for sbx (gitignored)
 ├── examples/                    # Starter configs to copy into target repos (Compose and sbx)
 ├── opencode.jsonc               # OpenCode configuration (base)
 ├── cli.json                     # OpenCode V2 CLI (TUI) settings
@@ -21,7 +22,7 @@ Personal [OpenCode](https://opencode.ai) configuration plus a reproducible Docke
 ├── Dockerfile                   # Devbox image
 ├── docker-compose.yaml          # Base container orchestration (included by target repos)
 ├── docker-compose-code.yaml     # Optional code-server service (uncomment in the example)
-├── docker-compose-gateway.yaml  # Traefik gateway for routing `*.docker.localhost`
+├── docker-compose-gateway.yaml  # Traefik gateway for routing `*.docker.localhost` and `dynamic/` routes
 ├── Makefile                     # Shortcuts to build/run the devbox (`make help`)
 ├── .env.example                 # Environment variable template
 └── package.json                 # (gitignored) local Node dependencies
@@ -63,7 +64,7 @@ Shortcuts for the commands above (defaults `PROJECT_NAME` to the current directo
 | Target                 | Description                                                                                                                                 |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `make help`            | Lists all available targets.                                                                                                                |
-| `make gateway-up`      | Starts the Traefik gateway (creates the external `traefik-net` network).                                                                    |
+| `make gateway-up`      | Starts the Traefik gateway (creates the external `traefik-net` network and loads `dynamic/*.yml`).                                            |
 | `make gateway-down`    | Stops the Traefik gateway.                                                                                                                  |
 | `make build`           | Rebuilds the devbox image for the host's native architecture (amd64/arm64), tagged with `VERSION`.                                          |
 | `make build-multiarch` | Builds `amd64`+`arm64` from the Compose config with `buildx`; requires the Docker buildx plugin and `PUSH=1` to push a multi-arch manifest. |
@@ -76,6 +77,8 @@ Shortcuts for the commands above (defaults `PROJECT_NAME` to the current directo
 | `make sbx-rm`          | Removes the Docker Sandboxes devbox and its state.                                                                                          |
 | `make sbx-ports`       | Shows published ports of the Docker Sandboxes devbox.                                                                                       |
 | `make sbx-shell`       | Opens a shell inside the Docker Sandboxes devbox.                                                                                           |
+| `make sbx-virtualhost` | Generates `dynamic/sandboxes.yml` so running `sbx` VMs exposing port `4096` are served at `http://<name>.sbx.localhost` through Traefik.      |
+| `make sessions`        | Runs `scripts/opencode_sessions.py`; pass subcommands and options with `ARGS` (e.g. `ARGS="export ~/backup --sanitize"`).                     |
 
 ```bash
 make help
@@ -141,6 +144,13 @@ merge ──▶ archive                            (integration)
 4. **Implement → Test → Review** — loop inside the worktree (`developer`, `tester`, `reviewer`, plus `security_reviewer` as needed).
 5. **Merge & Archive** — squash-merge into main and `openspec archive` the change.
 6. **Final response** — summary of changes, artifacts, subagents, tests, and pending decisions.
+
+## Scripts (`scripts/`)
+
+Helper Python CLIs mounted read-only at `/home/agent/.config/opencode/scripts/` in the devbox:
+
+- **`opencode_sessions.py`** — export, import, and list OpenCode session backups. `export [FOLDER] [--project DIR] [--sanitize]` writes `<project>_<session>.json` files (defaults to `$WORKSPACE/session-exports`) atomically; `import [FOLDER]` imports every non-hidden `.json`; `list [FOLDER]` prints sizes, dates, and count. Run it directly or via `make sessions ARGS="..."`.
+- **`sbx_virtualhost.py`** — generates `dynamic/sandboxes.yml` from `sbx ls --json` for Traefik's file provider. Only running sandboxes exposing TCP port `MAIN_PORT` (default `4096`) are routed, stripping the `opencode-devbox-` prefix to produce `Host(<name>.<DOMAIN>)` with `DOMAIN` defaulting to `sbx.localhost`. Upstream is `http://UPSTREAM:<host_port>` with `UPSTREAM` defaulting to `host.docker.internal`. The file is written atomically only when it changes, and the script leaves it untouched when the `sbx` daemon is not running. Run `make sbx-virtualhost` after starting or stopping sandboxes.
 
 ## Commands (`commands/`)
 
@@ -289,4 +299,6 @@ make sbx-rm                          # remove sandbox and its state
 
 The OpenCode server is available at `http://localhost:4096` (username `opencode`) and code-server at `http://localhost:8080` (password `serverPassword`, default `opencode`). Both start on every sandbox boot via `lifecycle@1` `startup` hooks, and the `long-running@1` capability keeps the sandbox alive after sessions disconnect (including detached runs). Override defaults with `SBX_CONFIG_DIR`, `SBX_PROFILE`, `SBX_SERVER_PASSWORD`, `SBX_ENV_FILE`, or `SBX=...`.
 
-> **Differences from Compose:** no Traefik gateway or `traefik-net` (publish is loopback-only; use `sbx ports`), no named volumes (the sandbox persists until `sbx rm`, the workspace is a direct host mount), default resources are `2` CPUs / `4g` memory (vs. `4` CPUs / `8g` in Compose), and no container-level `read_only`/`cap_drop` hardening (isolation is the microVM boundary). Network egress is open (`**`) to match the Compose setup; narrow it in `sbx/opencode-devbox/opencode-devbox.yaml` if needed.
+With the Traefik gateway running, `make sbx-virtualhost` generates `dynamic/sandboxes.yml` (watched by Traefik) so each running sandbox exposing port `4096` is reachable at `http://<name>.sbx.localhost` (for example `http://myproject.sbx.localhost` for `opencode-devbox-myproject`).
+
+> **Differences from Compose:** sandboxes do not join `traefik-net` (publish is loopback-only; use `sbx ports`, or opt into Traefik routing via `make sbx-virtualhost`), no named volumes (the sandbox persists until `sbx rm`, the workspace is a direct host mount), default resources are `2` CPUs / `4g` memory (vs. `4` CPUs / `8g` in Compose), and no container-level `read_only`/`cap_drop` hardening (isolation is the microVM boundary). Network egress is open (`**`) to match the Compose setup; narrow it in `sbx/opencode-devbox/opencode-devbox.yaml` if needed.

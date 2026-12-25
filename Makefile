@@ -9,6 +9,7 @@ PLATFORMS            := linux/amd64,linux/arm64
 PUSH                 ?= 0
 PROJECT_NAME         ?= $(notdir $(CURDIR))
 
+PYTHON               ?= python3
 SBX                  ?= sbx
 SBX_ENV_FILE         ?= sbxenv.yaml
 SBX_CONFIG_DIR       ?= $(HOME)/.config/opencode
@@ -28,12 +29,13 @@ export CODESERVER_VERSION DEVBOX_VERSION DEVBOX_IMAGE GO_VERSION \
        UV_VERSION YQ_VERSION PROJECT_NAME
 
 .PHONY: help gateway-up gateway-down build build-multiarch run-dev \
-        sync-examples sbx-build sbx-plan sbx-run sbx-stop sbx-rm sbx-ports sbx-shell clean
+        sync-examples sessions sbx-build sbx-plan sbx-run sbx-stop sbx-rm \
+        sbx-ports sbx-shell sbx-virtualhost clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
-gateway-up: ## Start the Traefik gateway (creates the external traefik-net network)
+gateway-up: ## Start the Traefik gateway (creates the external traefik-net network, loads dynamic/)
 	$(COMPOSE) -f $(GATEWAY_COMPOSE_FILE) up -d
 
 gateway-down: ## Stop the Traefik gateway
@@ -81,6 +83,12 @@ sbx-ports: ## Show published ports of the Docker Sandboxes devbox
 
 sbx-shell: ## Open a shell inside the Docker Sandboxes devbox
 	$(SBX) exec -it $(SBX_NAME) bash
+
+sbx-virtualhost: ## Generate Traefik routes for running sbx sandboxes (dynamic/sandboxes.yml)
+	$(PYTHON) scripts/sbx_virtualhost.py
+
+sessions: ## Manage OpenCode session backups (ARGS="export|import|list ...")
+	$(PYTHON) scripts/opencode_sessions.py $(ARGS)
 
 clean: ## Remove the devbox containers and volumes (PROJECT_NAME=<name> to override)
 	docker stop $(SBX_NAME)-code || true
