@@ -1,15 +1,18 @@
 services:
   traefik:
-    image: traefik:v3.7.13
+    image: traefik:v3.8.3
     container_name: opencode-traefik-gateway
     restart: always
     command:
-      - "--providers.docker=true"
-      - "--providers.docker.exposedbydefault=false"
-      - "--providers.file.directory=/etc/traefik/dynamic"
-      - "--providers.file.watch=true"
+      - "--accesslog.format=json"
+      - "--accesslog=true"
       - "--entrypoints.web.address=:80"
       - "--entrypoints.web.transport.respondingTimeouts.readTimeout=0"
+      - "--log.level=INFO"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker=true"
+      - "--providers.file.directory=/etc/traefik/dynamic"
+      - "--providers.file.watch=true"
     ports:
       - "80:80"
     volumes:

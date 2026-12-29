@@ -11,10 +11,9 @@ args:
     required: true
   configDir:
     required: true
-  # Kept in sync with VERSION by `make sync-examples` (the Makefile passes
-  # --env-arg devboxVersion=$(DEVBOX_VERSION), overriding this default).
+  # Kept in sync with VERSION by `make sync-examples`.
   devboxVersion:
-    default: "5.0.0"
+    default: "5.0.1"
   # Shared password for the OpenCode server and the code-server UI.
   serverPassword:
     default: "opencode"
@@ -43,7 +42,12 @@ ports:
   - sandbox: 8080
     host: 0 # random port
 
+sandboxOptions:
+  cpus: 1
+  memory: 2g
+
 env:
+  TZ: UTC
   LOG_LEVEL: debug
   OPENCODE_CONFIG: /home/agent/.config/opencode/profiles/work/opencode.jsonc
   OPENCODE_SERVER_PASSWORD: ${{ env.args.serverPassword }}

@@ -11,17 +11,7 @@ PROJECT_NAME         ?= $(notdir $(CURDIR))
 
 PYTHON               ?= python3
 SBX                  ?= sbx
-SBX_ENV_FILE         ?= sbxenv.yaml
-SBX_CONFIG_DIR       ?= $(HOME)/.config/opencode
-SBX_PROFILE          ?= personal
-SBX_SERVER_PASSWORD  ?= opencode
 SBX_NAME             := opencode-devbox-$(PROJECT_NAME)
-SBX_ARGS             := --env-arg projectName=$(PROJECT_NAME) \
-                        --env-arg workspace=$(CURDIR) \
-                        --env-arg configDir=$(abspath $(SBX_CONFIG_DIR)) \
-                        --env-arg devboxVersion=$(DEVBOX_VERSION) \
-                        --env-arg profile=$(SBX_PROFILE) \
-                        --env-arg serverPassword=$(SBX_SERVER_PASSWORD)
 
 export CODESERVER_VERSION DEVBOX_VERSION DEVBOX_IMAGE GO_VERSION \
        HELM_VERSION KUBECTL_VERSION NODE_MAJOR \
@@ -29,8 +19,7 @@ export CODESERVER_VERSION DEVBOX_VERSION DEVBOX_IMAGE GO_VERSION \
        UV_VERSION YQ_VERSION PROJECT_NAME
 
 .PHONY: help gateway-up gateway-down build build-multiarch run-dev \
-        sync-examples sessions sbx-build sbx-plan sbx-run sbx-stop sbx-rm \
-        sbx-ports sbx-shell sbx-virtualhost clean
+        sync-examples sessions sbx-build sbx-virtualhost clean
 
 help: ## Show this help
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -65,24 +54,6 @@ sync-examples: ## Sync the pinned devbox and code-server versions with VERSION
 sbx-build: build ## Build the devbox image and load it into Docker Sandboxes
 	docker image save opencode-devbox:$(DEVBOX_VERSION) -o opencode-devbox-$(DEVBOX_VERSION).tar
 	$(SBX) template load opencode-devbox-$(DEVBOX_VERSION).tar && rm opencode-devbox-$(DEVBOX_VERSION).tar
-
-sbx-plan: ## Show the Docker Sandboxes environment plan
-	$(SBX) env plan $(SBX_ENV_FILE) $(SBX_ARGS)
-
-sbx-run: ## Create or attach the Docker Sandboxes devbox
-	$(SBX) env run $(SBX_ENV_FILE) $(SBX_ARGS)
-
-sbx-stop: ## Stop the Docker Sandboxes devbox
-	$(SBX) stop $(SBX_NAME)
-
-sbx-rm: ## Remove the Docker Sandboxes devbox and its state
-	$(SBX) env rm $(SBX_ENV_FILE) --force $(SBX_ARGS)
-
-sbx-ports: ## Show published ports of the Docker Sandboxes devbox
-	$(SBX) ports $(SBX_NAME)
-
-sbx-shell: ## Open a shell inside the Docker Sandboxes devbox
-	$(SBX) exec -it $(SBX_NAME) bash
 
 sbx-virtualhost: ## Generate Traefik routes for running sbx sandboxes (dynamic/sandboxes.yml)
 	$(PYTHON) scripts/sbx_virtualhost.py
